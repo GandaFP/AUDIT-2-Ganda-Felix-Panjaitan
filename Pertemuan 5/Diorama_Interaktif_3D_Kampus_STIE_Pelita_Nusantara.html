@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>Diorama 3D Isometrik Kampus STIE Pelita Nusantara</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --viewport-border: #c8c4b8;
+      --viewport-bg: #e9eef2;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --chip-warm-bg: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+      --hud-bg: rgba(250, 249, 245, 0.94);
+      --hud-bg-hover: #ffffff;
+      --hud-shadow: 0 8px 24px rgba(23, 24, 26, 0.14);
+      --pin-shadow: 0 4px 12px rgba(23, 24, 26, 0.28);
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --warning: #d99000;
+      --focus: #1f4e5f;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Dossier Header */
+    .dossier-header {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.22rem 0.55rem;
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    /* Main Workspace Layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* 3D Diorama Stage */
+    .stage-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 1fr auto;
+    }
+    .diorama-viewport {
+      position: relative;
+      width: 100%;
+      height: 580px;
+      min-height: 460px;
+      background: var(--viewport-bg);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .diorama-viewport.is-dragging {
+      cursor: grabbing;
+    }
+    .diorama-viewport.is-pointer {
+      cursor: pointer;
+    }
+    #diorama-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 3D Overlay Hotspot Pins */
+    .hotspot-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+    .hotspot-layer.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .hotspot-pin {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 34px;
+      padding: 0.25rem 0.6rem 0.25rem 0.3rem;
+      background: var(--hud-bg);
+      color: var(--on-surface);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded);
+      box-shadow: var(--pin-shadow);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transform: translate3d(-50%, -100%, 0);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .hotspot-pin:hover {
+      background: var(--hud-bg-hover);
+      border-color: var(--secondary);
+      z-index: 12;
+    }
+    .hotspot-pin.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary-container);
+      z-index: 15;
+    }
+    .hotspot-num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--badge-radius);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .hotspot-pin.is-active .hotspot-num {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* HUD Overlays */
+    .hud-top {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 6;
+    }
+    .hud-badge {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--hud-bg);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 0.45rem 0.75rem;
+      box-shadow: var(--hud-shadow);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--positive);
+      flex-shrink: 0;
+    }
+    .hud-zoom-cluster {
+      pointer-events: auto;
+      display: inline-flex;
+      gap: var(--space-xs);
+      background: var(--hud-bg);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      box-shadow: var(--hud-shadow);
+    }
+    .hud-icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .hud-icon-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .hud-icon-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Camera Bar under Viewport */
+    .camera-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--card-border);
+    }
+    .camera-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn-control {
+      min-height: 44px;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--viewport-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .btn-control:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-control.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--viewport-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .nav-hint {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Right Inspector Panel */
+    .inspector-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .detail-header {
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .detail-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .index-badge {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--badge-radius);
+    }
+    .category-chip {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--tertiary);
+      background: var(--chip-warm-bg);
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded);
+    }
+    .detail-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface);
+    }
+    .detail-desc {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+    .detail-specs {
+      display: grid;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .spec-row {
+      display: grid;
+      gap: 0.15rem;
+    }
+    .spec-label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .spec-value {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .detail-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    /* Simulation Controls Aside Box */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-right: var(--card-border);
+      border-bottom: var(--card-border);
+      border-left: var(--card-border);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .aside-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.125rem;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .segmented-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: 0.45rem 0.5rem;
+      border: 1px solid var(--viewport-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .seg-btn.is-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .range-input {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .toggle-label-text {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Campus Stats & Facility Directory */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .stat-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: 0.25rem;
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .stat-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.65rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .stat-note {
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .facility-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .facility-card {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .facility-card:hover {
+      background: var(--surface-container);
+    }
+    .facility-card.is-selected {
+      background: var(--surface-container-low);
+      box-shadow: inset 0 0 0 2px var(--secondary);
+    }
+    .facility-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .facility-card-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .facility-card-sub {
+      font-size: 0.825rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Footer note */
+    .footer-note {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .diorama-viewport {
+        height: 480px;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .diorama-viewport {
+        height: 400px;
+        min-height: 360px;
+      }
+      .detail-actions {
+        grid-template-columns: 1fr;
+      }
+      .hud-top {
+        top: var(--space-sm);
+        left: var(--space-sm);
+        right: var(--space-sm);
+      }
+      .nav-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Dossier Header -->
+    <header class="dossier-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Diorama 3D Interaktif</span>
+          <span class="dossier-meta">STIE Pelita Nusantara · Prospektus Kawasan Kampus</span>
+        </div>
+        <span class="dossier-meta" id="hud-clock-meta">08:30 WIB · Perkuliahan Pagi</span>
+      </div>
+      <h1 class="title">Diorama Isometrik Kampus STIE Pelita Nusantara</h1>
+      <p class="standfirst">Jelajahi denyut aktivitas perkuliahan, plaza mahasiswa, galeri investasi, dan kafe outdoor “Kedai Pelita” dalam simulasi ruang 3D isometrik interaktif.</p>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <section class="workspace-grid" aria-label="Area Diorama 3D dan Panel Informasi">
+      <!-- Left: 3D Isometric Canvas & Camera Controls -->
+      <div class="stage-card">
+        <div class="diorama-viewport" id="diorama-viewport" role="region" aria-label="Kanvas Diorama 3D Kampus STIE Pelita Nusantara">
+          <canvas id="diorama-canvas"></canvas>
+
+          <!-- Floating 2D Projected Pins -->
+          <div class="hotspot-layer" id="hotspot-layer" aria-label="Titik Interaksi Fasilitas Kampus"></div>
+
+          <!-- Top HUD -->
+          <div class="hud-top">
+            <div class="hud-badge">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="hud-activity-status">42 Mahasiswa Aktif · Kampus Ramai</span>
+            </div>
+
+            <div class="hud-zoom-cluster" role="group" aria-label="Kontrol Zoom dan Rotasi Cepat">
+              <button type="button" class="hud-icon-btn" onclick="rotateStep(-Math.PI / 4)" title="Putar Kiri 45°" aria-label="Putar kamera ke kiri 45 derajat">⟲</button>
+              <button type="button" class="hud-icon-btn" onclick="rotateStep(Math.PI / 4)" title="Putar Kanan 45°" aria-label="Putar kamera ke kanan 45 derajat">⟳</button>
+              <button type="button" class="hud-icon-btn" onclick="adjustZoom(0.22)" title="Perbesar" aria-label="Perbesar tampilan">+</button>
+              <button type="button" class="hud-icon-btn" onclick="adjustZoom(-0.22)" title="Perkecil" aria-label="Perkecil tampilan">−</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Camera Toolbar -->
+        <div class="camera-toolbar">
+          <div class="camera-presets" role="group" aria-label="Preset Sudut Pandang Kamera">
+            <button type="button" class="btn-control is-active" id="btn-cam-iso" onclick="setCameraPreset('iso')">Isometrik Utama</button>
+            <button type="button" class="btn-control" id="btn-cam-plaza" onclick="setCameraPreset('plaza')">Fokus Plaza</button>
+            <button type="button" class="btn-control" id="btn-cam-cafe" onclick="setCameraPreset('cafe')">Kafe Outdoor</button>
+            <button type="button" class="btn-control" id="btn-cam-top" onclick="setCameraPreset('top')">Tampak Atas</button>
+            <button type="button" class="btn-control" id="btn-auto-orbit" onclick="toggleAutoOrbit()">Orbit Otomatis: Mati</button>
+          </div>
+          <span class="nav-hint">Seret: Putar · Shift+Seret/Klik Kanan: Geser · Scroll: Zoom · Klik Pin: Detail</span>
+        </div>
+      </div>
+
+      <!-- Right: Detail Dossier + Environment Controls -->
+      <aside class="inspector-column" aria-label="Panel Informasi dan Pengaturan Simulasi">
+        <article class="figure-card" id="detail-panel" aria-live="polite">
+          <div class="detail-header">
+            <div class="detail-meta-row">
+              <span class="index-badge" id="detail-num">01</span>
+              <span class="category-chip" id="detail-cat">Akademik & Perkuliahan</span>
+            </div>
+            <h2 class="detail-title" id="detail-title">Gedung Utama & Ruang Kuliah (Gedung A)</h2>
+          </div>
+
+          <p class="detail-desc" id="detail-desc">Bangunan utama tiga lantai berarsitektur tropis modern dengan kisi-kisi peneduh matahari dan lobi terbuka. Di sinilah perkuliahan S1 Manajemen, Akuntansi, serta layanan administrasi akademik STIE Pelita Nusantara berlangsung.</p>
+
+          <div class="detail-specs">
+            <div class="spec-row">
+              <span class="spec-label">Aktivitas Mahasiswa Saat Ini</span>
+              <span class="spec-value" id="detail-activity">Lalu-lalang menuju kelas pagi, diskusi di selasar, dan bimbingan tugas akhir.</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label">Kapasitas & Fasilitas Kunci</span>
+              <span class="spec-value" id="detail-capacity">18 Ruang Kelas Cerdas · 3 Lantai · Auditorium Mini</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-label">Jam Tersibuk</span>
+              <span class="spec-value" id="detail-peak">08.00 – 16.30 WIB (Senin–Jumat)</span>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button type="button" class="btn-primary" onclick="focusCurrentHotspot()">Sorot Kamera ke Sini</button>
+            <button type="button" class="btn-secondary" onclick="nextHotspot()">Lokasi Berikutnya ›</button>
+          </div>
+        </article>
+
+        <section class="aside-box" aria-label="Kontrol Suasana Kampus">
+          <h3 class="aside-title">Simulasi Suasana Kampus</h3>
+
+          <div class="control-group">
+            <span class="control-label">Waktu & Pencahayaan</span>
+            <div class="segmented-row" role="group" aria-label="Pilih Waktu Suasana">
+              <button type="button" class="seg-btn is-active" id="btn-time-pagi" onclick="setTimeOfDay('pagi')">Pagi Cerah</button>
+              <button type="button" class="seg-btn" id="btn-time-siang" onclick="setTimeOfDay('siang')">Siang Ramai</button>
+              <button type="button" class="seg-btn" id="btn-time-sore" onclick="setTimeOfDay('sore')">Sore Senja</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="crowd-slider">
+              <span>Kepadatan Mahasiswa</span>
+              <span id="crowd-label-val">42 Mahasiswa</span>
+            </label>
+            <input type="range" class="range-input" id="crowd-slider" min="10" max="42" step="2" value="42" oninput="setCrowdCount(this.value)">
+          </div>
+
+          <div class="toggle-row">
+            <span class="toggle-label-text">Tampilkan Pin Hotspot 3D</span>
+            <button type="button" class="btn-control is-active" id="btn-toggle-pins" onclick="toggleHotspotPins()" aria-pressed="true">Pin Aktif</button>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <!-- Summary Figures Strip -->
+    <section aria-label="Ringkasan Kawasan Diorama">
+      <div class="section-divider">
+        <span class="dossier-pill">Ikhtisar Kawasan</span>
+        <span class="dossier-meta">Statistik Simulasi Aktif</span>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-tile">
+          <span class="stat-label">Titik Eksplorasi</span>
+          <span class="stat-value">7 Zona</span>
+          <span class="stat-note">Akademik, plaza, kafe & UKM</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Populasi Simulasi</span>
+          <span class="stat-value" id="stat-students-val">42</span>
+          <span class="stat-note">Berjalan, diskusi & belajar</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Zona Hangout Terbuka</span>
+          <span class="stat-value">3 Area</span>
+          <span class="stat-note">Plaza, Kedai Pelita & Amfiteater</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Proyeksi Kamera</span>
+          <span class="stat-value" id="stat-zoom-val">1.05×</span>
+          <span class="stat-note">Ortografik isometrik WebGL</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Facility Quick Jump Directory -->
+    <section aria-label="Direktori Fasilitas Kampus">
+      <div class="section-divider">
+        <span class="dossier-pill">Indeks Lokasi</span>
+        <span class="dossier-meta">Pilih salah satu fasilitas untuk menerbangkan kamera</span>
+      </div>
+      <div class="facility-grid" id="facility-grid"></div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Diorama arsitektural prosedural 3D · STIE Pelita Nusantara</span>
+      <span>Navigasi penuh tersedia lewat klik langsung objek 3D, pin nomor, atau indeks lokasi.</span>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DATA FASILITAS KAMPUS (Template literals for safe string escaping)
+    // =========================================================================
+    const CAMPUS_HOTSPOTS = [
+      {
+        id: `gedung-utama`,
+        num: `01`,
+        shortLabel: `Gedung Utama`,
+        title: `Gedung Utama & Ruang Kuliah (Gedung A)`,
+        category: `Akademik & Perkuliahan`,
+        desc: `Bangunan utama tiga lantai berarsitektur tropis modern dengan kisi-kisi peneduh matahari dan lobi terbuka. Di sinilah perkuliahan S1 Manajemen, Akuntansi, serta layanan administrasi akademik STIE Pelita Nusantara berlangsung.`,
+        activity: `Lalu-lalang mahasiswa menuju kelas, diskusi di selasar teras, dan konsultasi bimbingan dosen.`,
+        capacity: `18 Ruang Kelas Cerdas · 3 Lantai · Auditorium Mini`,
+        peak: `08.00 – 16.30 WIB (Senin–Jumat)`,
+        pinPos: { x: -6, y: 11.4, z: -6.5 },
+        focusTarget: { x: -6, y: 3.5, z: -6.5 },
+        focusZoom: 1.45,
+        focusAzimuth: Math.PI / 4
+      },
+      {
+        id: `plaza-pelita`,
+        num: `02`,
+        shortLabel: `Plaza Pelita`,
+        title: `Plaza Pelita Nusantara & Tugu Obor`,
+        category: `Ruang Publik & Interaksi`,
+        desc: `Jantung kehidupan sosial kampus yang menghubungkan gedung perkuliahan, perpustakaan, dan kafe. Dikelilingi bangku taman berkanopi pohon ketapang dan kolam pantul di kaki Tugu Obor Pelita.`,
+        activity: `Diskusi kelompok lintas angkatan, istirahat antarjadwal, dan pertemuan singkat panitia acara.`,
+        capacity: `Area Terbuka ±650 m² · Wi-Fi Kampus 1 Gbps`,
+        peak: `10.00 – 14.30 WIB (Jam Pergantian Kelas)`,
+        pinPos: { x: 2.5, y: 5.5, z: 3.2 },
+        focusTarget: { x: 2.5, y: 1.2, z: 3.2 },
+        focusZoom: 1.6,
+        focusAzimuth: 0.65
+      },
+      {
+        id: `kafe-kedai`,
+        num: `03`,
+        shortLabel: `Kafe Outdoor`,
+        title: `Kafe Outdoor “Kedai Pelita”`,
+        category: `Kuliner & Ruang Kerja Santai`,
+        desc: `Kafe terbuka bergaya industrial-tropis dengan meja payung warna-warni, bilik barista, dan lampu hias gantung di bawah pergola kayu. Lokasi favorit mahasiswa untuk rapat organisasi maupun mengerjakan tugas dengan laptop.`,
+        activity: `Kerja kelompok dengan laptop, antre es kopi susu di konter, dan obrolan santai di meja payung.`,
+        capacity: `8 Meja Payung · Bar Kopi & Coworking Terbuka`,
+        peak: `11.30 – 18.00 WIB (Istirahat Siang & Senja)`,
+        pinPos: { x: 15.0, y: 5.2, z: 2.2 },
+        focusTarget: { x: 14.8, y: 1.5, z: 2.5 },
+        focusZoom: 1.75,
+        focusAzimuth: -0.55
+      },
+      {
+        id: `perpustakaan`,
+        num: `04`,
+        shortLabel: `Perpustakaan`,
+        title: `Perpustakaan & Pojok Riset Ekonomi`,
+        category: `Sumber Belajar & Riset`,
+        desc: `Terhubung langsung melalui selasar beratap dari Gedung Utama, gedung ini menaungi ribuan literatur ekonomi dan bisnis, akses e-journal ilmiah, serta ruang baca tenang berjendela tinggi.`,
+        activity: `Penelusuran referensi akuntansi, penyusunan proposal skripsi, dan diskusi tenang di meja baca.`,
+        capacity: `14.500+ Koleksi · Ruang Baca & Bilik Riset`,
+        peak: `09.00 – 17.00 WIB`,
+        pinPos: { x: -14.8, y: 8.2, z: 6.5 },
+        focusTarget: { x: -14.5, y: 2.5, z: 6.8 },
+        focusZoom: 1.65,
+        focusAzimuth: 1.15
+      },
+      {
+        id: `galeri-investasi`,
+        num: `05`,
+        shortLabel: `Galeri Investasi`,
+        title: `Galeri Investasi & Lab Bisnis Digital`,
+        category: `Laboratorium Praktik`,
+        desc: `Fasilitas unggulan STIE Pelita Nusantara berfasad kaca modern yang mempertemukan teori kelas dengan praktik pasar modal nyata, analisis laporan keuangan, dan simulasi perdagangan saham.`,
+        activity: `Pelatihan analisis portofolio oleh Kelompok Studi Pasar Modal (KSPM) dan praktik perangkat lunak akuntansi.`,
+        capacity: `40 Terminal Trading · Klinik Bisnis & UMKM`,
+        peak: `09.00 – 15.30 WIB (Jam Bursa Efek)`,
+        pinPos: { x: -8.2, y: 7.2, z: 7.4 },
+        focusTarget: { x: -8.2, y: 2.2, z: 7.5 },
+        focusZoom: 1.75,
+        focusAzimuth: 0.88
+      },
+      {
+        id: `amfiteater`,
+        num: `06`,
+        shortLabel: `Amfiteater UKM`,
+        title: `Amfiteater Mini & Lapak UKM`,
+        category: `Organisasi & Ekspresi Mahasiswa`,
+        desc: `Undakan duduk terbuka di sisi selatan plaza yang menghadap panggung kayu kecil dan stan Unit Kegiatan Mahasiswa (BEM, KSPM, serta UKM Seni). Tempat tumbuhnya kreativitas di luar ruang kuliah.`,
+        activity: `Latihan musik akustik sore, sosialisasi program kerja BEM, dan pendaftaran anggota baru UKM.`,
+        capacity: `4 Undakan Duduk · Panggung & 2 Stan Organisasi`,
+        peak: `15.30 – 18.30 WIB`,
+        pinPos: { x: 8.2, y: 4.5, z: 12.2 },
+        focusTarget: { x: 8.2, y: 1.0, z: 12.0 },
+        focusZoom: 1.7,
+        focusAzimuth: 0.35
+      },
+      {
+        id: `gerbang-kampus`,
+        num: `07`,
+        shortLabel: `Gerbang & Parkir`,
+        title: `Gerbang Utama & Kantong Parkir Kampus`,
+        category: `Akses & Mobilitas`,
+        desc: `Wajah depan kawasan kampus STIE Pelita Nusantara dengan gerbang penanda, pos keamanan 24 jam, penyeberangan zebra cross yang aman, serta area parkir sepeda motor beratap yang tertata rapi.`,
+        activity: `Arus kedatangan mahasiswa, penyeberangan menuju plaza, dan penataan parkir kendaraan roda dua.`,
+        capacity: `Pos Jaga Terpadu · Kanopi Parkir Roda Dua`,
+        peak: `07.30 – 09.00 & 16.30 – 18.00 WIB`,
+        pinPos: { x: -2.0, y: 6.0, z: 15.5 },
+        focusTarget: { x: -3.5, y: 1.2, z: 15.2 },
+        focusZoom: 1.55,
+        focusAzimuth: 0.72
+      }
+    ];
+
+    const TIME_PRESETS = {
+      pagi: {
+        label: `08:30 WIB · Perkuliahan Pagi`,
+        bgHex: 0xe6edf2,
+        fogHex: 0xe6edf2,
+        sunColor: 0xfff4de,
+        sunIntensity: 1.85,
+        sunPos: [30, 34, 18],
+        hemiSky: 0xdbeeff,
+        hemiGround: 0x7b8c6e,
+        hemiIntensity: 0.9,
+        windowGlow: 0.08,
+        lampGlow: 0.0
+      },
+      siang: {
+        label: `12:15 WIB · Istirahat & Kafe Ramai`,
+        bgHex: 0xf1f4f7,
+        fogHex: 0xf1f4f7,
+        sunColor: 0xffffff,
+        sunIntensity: 2.1,
+        sunPos: [16, 46, 20],
+        hemiSky: 0xe8f4ff,
+        hemiGround: 0x899474,
+        hemiIntensity: 1.0,
+        windowGlow: 0.04,
+        lampGlow: 0.0
+      },
+      sore: {
+        label: `17:30 WIB · Senja Hangat Kampus`,
+        bgHex: 0x222c3c,
+        fogHex: 0x222c3c,
+        sunColor: 0xffa65c,
+        sunIntensity: 1.25,
+        sunPos: [-32, 16, 16],
+        hemiSky: 0x5c7299,
+        hemiGround: 0x2c3340,
+        hemiIntensity: 0.68,
+        windowGlow: 1.0,
+        lampGlow: 1.0
+      }
+    };
+
+    // =========================================================================
+    // 2. STATE APLIKASI
+    // =========================================================================
+    let activeHotspotId = `gedung-utama`;
+    let currentTimeKey = `pagi`;
+    let activeCrowdCount = 42;
+    let showPins = true;
+    let autoOrbit = false;
+
+    // Three.js Globals
+    let scene, camera, renderer;
+    let sunLight, hemiLight, cafePointLight, plazaPointLight;
+    let windowMats = [];
+    let lampMats = [];
+    let stringBulbMats = [];
+    let tickerMat = null;
+    let flagMesh = null;
+    let cloudGroups = [];
+    let studentAgents = [];
+    let clickableMeshes = [];
+    let hotspotPinEls = {};
+    let hoveredHotspotId = null;
+
+    // Smooth Isometric Camera State
+    const camState = {
+      target: new THREE.Vector3(0, 1.8, 2.0),
+      goalTarget: new THREE.Vector3(0, 1.8, 2.0),
+      azimuth: Math.PI / 4,
+      goalAzimuth: Math.PI / 4,
+      polar: 0.94,
+      goalPolar: 0.94,
+      zoom: 1.05,
+      goalZoom: 1.05,
+      frustumSize: 40,
+      distance: 65
+    };
+
+    // Pointer / Gesture State
+    const pointerState = {
+      isDown: false,
+      isPanning: false,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      movedDist: 0,
+      pinchDist: 0
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const clock = new THREE.Clock();
+
+    // =========================================================================
+    // 3. HELPER TEKSTUR PROSEDURAL & MATERIAL
+    // =========================================================================
+    function createSignTexture(text, subText, bgColor, textColor, accentColor, width, height) {
+      const canvas = document.createElement(`canvas`);
+      canvas.width = width || 512;
+      canvas.height = height || 128;
+      const ctx = canvas.getContext(`2d`);
+
+      ctx.fillStyle = bgColor || `#1f4e5f`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Gold / accent top and bottom trim
+      ctx.fillStyle = accentColor || `#f2b705`;
+      ctx.fillRect(0, 0, canvas.width, 10);
+      ctx.fillRect(0, canvas.height - 10, canvas.width, 10);
+
+      ctx.fillStyle = textColor || `#faf9f5`;
+      ctx.textAlign = `center`;
+      ctx.textBaseline = `middle`;
+      ctx.font = `700 ${subText ? 34 : 38}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillText(text, canvas.width / 2, subText ? canvas.height * 0.4 : canvas.height * 0.5);
+
+      if (subText) {
+        ctx.fillStyle = accentColor || `#f2b705`;
+        ctx.font = `600 20px "Geist Mono", monospace`;
+        ctx.fillText(subText, canvas.width / 2, canvas.height * 0.72);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createTickerTexture() {
+      const canvas = document.createElement(`canvas`);
+      canvas.width = 512;
+      canvas.height = 64;
+      const ctx = canvas.getContext(`2d`);
+      ctx.fillStyle = `#111820`;
+      ctx.fillRect(0, 0, 512, 64);
+      ctx.font = `700 24px monospace`;
+      ctx.fillStyle = `#4ade80`;
+      ctx.fillText(`BBCA +1.4%   TLKM +0.8%   BMRI +2.1%`, 16, 40);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeMat(colorHex, roughness, metalness) {
+      return new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: roughness !== undefined ? roughness : 0.78,
+        metalness: metalness !== undefined ? metalness : 0.05
+      });
+    }
+
+    function tagClickable(mesh, hotspotId) {
+      mesh.userData.hotspotId = hotspotId;
+      clickableMeshes.push(mesh);
+      return mesh;
+    }
+
+    // =========================================================================
+    // 4. PEMBANGUNAN DUNIA DIORAMA 3D STIE PELITA NUSANTARA
+    // =========================================================================
+    function buildScene() {
+      const viewport = document.getElementById(`diorama-viewport`);
+      const canvas = document.getElementById(`diorama-canvas`);
+      if (!viewport || !canvas) return;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(TIME_PRESETS.pagi.bgHex);
+      scene.fog = new THREE.FogExp2(TIME_PRESETS.pagi.fogHex, 0.0038);
+
+      const aspect = viewport.clientWidth / Math.max(1, viewport.clientHeight);
+      const halfH = camState.frustumSize / 2;
+      const halfW = halfH * aspect;
+      camera = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 1, 220);
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: `high-performance` });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+
+      // Lighting
+      hemiLight = new THREE.HemisphereLight(
+        TIME_PRESETS.pagi.hemiSky,
+        TIME_PRESETS.pagi.hemiGround,
+        TIME_PRESETS.pagi.hemiIntensity
+      );
+      scene.add(hemiLight);
+
+      sunLight = new THREE.DirectionalLight(TIME_PRESETS.pagi.sunColor, TIME_PRESETS.pagi.sunIntensity);
+      sunLight.position.set(30, 34, 18);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 110;
+      sunLight.shadow.camera.left = -32;
+      sunLight.shadow.camera.right = 32;
+      sunLight.shadow.camera.top = 28;
+      sunLight.shadow.camera.bottom = -28;
+      sunLight.shadow.bias = -0.0008;
+      scene.add(sunLight);
+
+      // Warm Dusk Accent Lights (Off during morning/noon, bright at dusk)
+      cafePointLight = new THREE.PointLight(0xffb454, 0, 18, 1.4);
+      cafePointLight.position.set(14.6, 4.2, 2.4);
+      scene.add(cafePointLight);
+
+      plazaPointLight = new THREE.PointLight(0xffcb77, 0, 16, 1.4);
+      plazaPointLight.position.set(2.5, 4.4, 3.2);
+      scene.add(plazaPointLight);
+
+      buildCampusBase();
+      buildGedungUtama();
+      buildPerpustakaanDanLab();
+      buildPlazaPelita();
+      buildKafeOutdoor();
+      buildAmfiteaterDanUKM();
+      buildGerbangDanParkir();
+      buildTreesAndLamps();
+      buildClouds();
+      buildStudents();
+
+      updateCameraTransform();
+      applyTimeOfDay(currentTimeKey, true);
+    }
+
+    function buildCampusBase() {
+      const groundGroup = new THREE.Group();
+
+      // Diorama architectural plinth base (earth + concrete rim)
+      const earthGeo = new THREE.BoxGeometry(52, 2.2, 42);
+      const earthMesh = new THREE.Mesh(earthGeo, makeMat(0x5b5247, 0.95));
+      earthMesh.position.set(0, -1.25, 1.5);
+      earthMesh.receiveShadow = true;
+      groundGroup.add(earthMesh);
+
+      const trimGeo = new THREE.BoxGeometry(52.4, 0.35, 42.4);
+      const trimMesh = new THREE.Mesh(trimGeo, makeMat(0xd9d4c7, 0.85));
+      trimMesh.position.set(0, -0.18, 1.5);
+      trimMesh.receiveShadow = true;
+      groundGroup.add(trimMesh);
+
+      // Lush Campus Lawn
+      const lawnGeo = new THREE.BoxGeometry(51.6, 0.14, 41.6);
+      const lawnMesh = new THREE.Mesh(lawnGeo, makeMat(0x749c5d, 0.9));
+      lawnMesh.position.set(0, -0.02, 1.5);
+      lawnMesh.receiveShadow = true;
+      groundGroup.add(lawnMesh);
+
+      // Main Paved Walkways
+      const walkMat = makeMat(0xd6d1c6, 0.85);
+      const borderMat = makeMat(0xb86f52, 0.82);
+
+      // North-South spine from Gate to Gedung Utama
+      const spineWalk = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.08, 22), walkMat);
+      spineWalk.position.set(-2.0, 0.05, 5.5);
+      spineWalk.receiveShadow = true;
+      groundGroup.add(spineWalk);
+
+      // East-West connector from Perpustakaan across Plaza to Kafe Outdoor
+      const crossWalk = new THREE.Mesh(new THREE.BoxGeometry(27.5, 0.08, 4.6), walkMat);
+      crossWalk.position.set(2.0, 0.05, 3.2);
+      crossWalk.receiveShadow = true;
+      groundGroup.add(crossWalk);
+
+      // Terracotta accent walkway to Gedung Utama front steps
+      const forecourt = new THREE.Mesh(new THREE.BoxGeometry(16, 0.09, 4.0), borderMat);
+      forecourt.position.set(-5.5, 0.055, -2.0);
+      forecourt.receiveShadow = true;
+      groundGroup.add(forecourt);
+
+      // Road along front edge
+      const road = new THREE.Mesh(new THREE.BoxGeometry(51.6, 0.12, 4.6), makeMat(0x3a3f46, 0.92));
+      road.position.set(0, 0.03, 19.6);
+      road.receiveShadow = true;
+      groundGroup.add(road);
+
+      // Sidewalk along gate
+      const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(51.6, 0.14, 1.8), makeMat(0xc9c4b8, 0.85));
+      sidewalk.position.set(0, 0.06, 16.5);
+      sidewalk.receiveShadow = true;
+      groundGroup.add(sidewalk);
+
+      // Road dashed markings
+      const stripeMat = makeMat(0xf5f5f0, 0.7);
+      for (let x = -22; x <= 22; x += 4.5) {
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.02, 0.22), stripeMat);
+        dash.position.set(x, 0.1, 19.6);
+        groundGroup.add(dash);
+      }
+
+      // Zebra cross in front of Gate
+      for (let z = 17.7; z <= 21.3; z += 0.72) {
+        const zStripe = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.02, 0.34), stripeMat);
+        zStripe.position.set(-2.0, 0.105, z);
+        groundGroup.add(zStripe);
+      }
+
+      scene.add(groundGroup);
+    }
+
+    function createWindowMaterial() {
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x5c859e,
+        emissive: 0xffc86b,
+        emissiveIntensity: 0.08,
+        roughness: 0.18,
+        metalness: 0.45
+      });
+      windowMats.push(mat);
+      return mat;
+    }
+
+    function buildGedungUtama() {
+      const g = new THREE.Group();
+      const wallCream = makeMat(0xf5f0e6, 0.8);
+      const wallSlate = makeMat(0x284b5c, 0.72);
+      const roofTerracotta = makeMat(0xb3523b, 0.75);
+      const concreteMat = makeMat(0xcac4b8, 0.85);
+      const goldTrim = makeMat(0xd99b16, 0.4, 0.5);
+      const winMat = createWindowMaterial();
+
+      // Main 3-story volume
+      const mainBody = new THREE.Mesh(new THREE.BoxGeometry(17.5, 9.2, 8.2), wallCream);
+      mainBody.position.set(-6.0, 4.6, -8.5);
+      mainBody.castShadow = true;
+      mainBody.receiveShadow = true;
+      tagClickable(mainBody, `gedung-utama`);
+      g.add(mainBody);
+
+      // East Annex Wing (Auditorium / Lecture Hall)
+      const eastWing = new THREE.Mesh(new THREE.BoxGeometry(6.5, 6.8, 6.8), wallCream);
+      eastWing.position.set(6.0, 3.4, -9.2);
+      eastWing.castShadow = true;
+      eastWing.receiveShadow = true;
+      tagClickable(eastWing, `gedung-utama`);
+      g.add(eastWing);
+
+      // Tropical cantilevered slab & terracotta pitched roof
+      const roofEave = new THREE.Mesh(new THREE.BoxGeometry(18.8, 0.45, 9.4), wallSlate);
+      roofEave.position.set(-6.0, 9.35, -8.5);
+      roofEave.castShadow = true;
+      g.add(roofEave);
+
+      const roofCap = new THREE.Mesh(new THREE.BoxGeometry(16.6, 1.35, 7.2), roofTerracotta);
+      roofCap.position.set(-6.0, 10.15, -8.5);
+      roofCap.castShadow = true;
+      g.add(roofCap);
+
+      // East wing flat roof with solar panels
+      const wingRoof = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.4, 7.4), wallSlate);
+      wingRoof.position.set(6.0, 6.95, -9.2);
+      wingRoof.castShadow = true;
+      g.add(wingRoof);
+
+      const solarMat = makeMat(0x1f3a52, 0.25, 0.6);
+      for (let sx = 4.2; sx <= 7.8; sx += 1.8) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 2.2), solarMat);
+        panel.position.set(sx, 7.35, -9.2);
+        panel.rotation.x = 0.28;
+        panel.castShadow = true;
+        g.add(panel);
+      }
+
+      // Grand Front Portico & Steps
+      const porticoDeck = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.5, 3.4), concreteMat);
+      porticoDeck.position.set(-6.0, 0.25, -3.5);
+      porticoDeck.receiveShadow = true;
+      g.add(porticoDeck);
+
+      for (let s = 0; s < 3; s++) {
+        const step = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.18, 0.55), concreteMat);
+        step.position.set(-6.0, 0.09 + s * 0.14, -1.6 - s * 0.45);
+        step.receiveShadow = true;
+        g.add(step);
+      }
+
+      // 4 Tall Portico Columns
+      const colOffsets = [-8.6, -7.0, -5.0, -3.4];
+      colOffsets.forEach(cx => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 6.2, 0.45), wallCream);
+        col.position.set(cx, 3.3, -2.5);
+        col.castShadow = true;
+        g.add(col);
+      });
+
+      // Portico Canopy + Fascia Sign "STIE PELITA NUSANTARA"
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.6, 3.6), wallSlate);
+      canopy.position.set(-6.0, 6.45, -3.4);
+      canopy.castShadow = true;
+      tagClickable(canopy, `gedung-utama`);
+      g.add(canopy);
+
+      const signTex = createSignTexture(`STIE PELITA NUSANTARA`, `SEKOLAH TINGGI ILMU EKONOMI`, `#1f4e5f`, `#faf9f5`, `#f2b705`, 640, 140);
+      const signMat = new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.4 });
+      const signBoard = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.35, 0.25), signMat);
+      signBoard.position.set(-6.0, 7.75, -4.32);
+      tagClickable(signBoard, `gedung-utama`);
+      g.add(signBoard);
+
+      // Windows + Brise-soleil fins across 3 floors
+      for (let floor = 0; floor < 3; floor++) {
+        const wy = 1.9 + floor * 2.65;
+        // Horizontal sunshade ledge
+        const ledge = new THREE.Mesh(new THREE.BoxGeometry(17.9, 0.16, 0.45), concreteMat);
+        ledge.position.set(-6.0, wy + 0.95, -4.22);
+        ledge.castShadow = true;
+        g.add(ledge);
+
+        for (let wx = -13.2; wx <= 1.2; wx += 2.4) {
+          if (Math.abs(wx + 6.0) < 1.6 && floor === 0) continue; // Lobby entrance
+          const win = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.45, 0.16), winMat);
+          win.position.set(wx, wy, -4.38);
+          g.add(win);
+        }
+
+        // East annex windows
+        if (floor < 2) {
+          for (let ex = 4.0; ex <= 8.0; ex += 2.0) {
+            const eWin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 0.16), winMat);
+            eWin.position.set(ex, wy, -5.78);
+            g.add(eWin);
+          }
+        }
+      }
+
+      // Main Entrance Glass Doors
+      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.7, 0.22), goldTrim);
+      doorFrame.position.set(-6.0, 1.85, -4.38);
+      g.add(doorFrame);
+      const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.4, 0.26), winMat);
+      doorGlass.position.set(-6.0, 1.8, -4.38);
+      g.add(doorGlass);
+
+      scene.add(g);
+    }
+
+    function buildPerpustakaanDanLab() {
+      const g = new THREE.Group();
+      const wallStone = makeMat(0xebe5d9, 0.82);
+      const darkSlate = makeMat(0x263844, 0.7);
+      const woodTrim = makeMat(0x8c5a3c, 0.78);
+      const winMat = createWindowMaterial();
+
+      // Covered Skybridge / Pedestrian Arcade linking Gedung Utama to Perpustakaan
+      const arcadeRoof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 8.6), darkSlate);
+      arcadeRoof.position.set(-12.5, 3.2, -0.5);
+      arcadeRoof.castShadow = true;
+      g.add(arcadeRoof);
+
+      const arcadeWalk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 8.6), makeMat(0xd4cfc4, 0.85));
+      arcadeWalk.position.set(-12.5, 0.06, -0.5);
+      arcadeWalk.receiveShadow = true;
+      g.add(arcadeWalk);
+
+      [-4.2, -1.6, 1.0, 3.4].forEach(pz => {
+        [-13.5, -11.5].forEach(px => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.1, 0.22), darkSlate);
+          post.position.set(px, 1.6, pz);
+          post.castShadow = true;
+          g.add(post);
+        });
+      });
+
+      // 04: Perpustakaan & Pojok Riset
+      const libBody = new THREE.Mesh(new THREE.BoxGeometry(8.8, 6.0, 7.6), wallStone);
+      libBody.position.set(-14.6, 3.0, 6.8);
+      libBody.castShadow = true;
+      libBody.receiveShadow = true;
+      tagClickable(libBody, `perpustakaan`);
+      g.add(libBody);
+
+      const libRoof = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.45, 8.2), darkSlate);
+      libRoof.position.set(-14.6, 6.15, 6.8);
+      libRoof.castShadow = true;
+      g.add(libRoof);
+
+      // Library Skylight Lantern
+      const skylight = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.75, 3.2), winMat);
+      skylight.position.set(-14.6, 6.6, 6.8);
+      g.add(skylight);
+
+      // Tall reading hall windows on East and South sides
+      for (let lz = 4.4; lz <= 9.2; lz += 2.4) {
+        const lWin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.2, 1.6), winMat);
+        lWin.position.set(-10.16, 3.0, lz);
+        g.add(lWin);
+      }
+      for (let lx = -17.4; lx <= -11.8; lx += 2.8) {
+        const sWin = new THREE.Mesh(new THREE.BoxGeometry(1.8, 4.0, 0.18), winMat);
+        sWin.position.set(lx, 3.0, 10.65);
+        g.add(sWin);
+      }
+
+      // Library Sign
+      const libSignTex = createSignTexture(`PERPUSTAKAAN`, `POJOK RISET EKONOMI`, `#263844`, `#faf9f5`, `#f2b705`, 440, 110);
+      const libSign = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.95, 0.2), new THREE.MeshStandardMaterial({ map: libSignTex, roughness: 0.45 }));
+      libSign.position.set(-14.6, 5.4, 10.72);
+      tagClickable(libSign, `perpustakaan`);
+      g.add(libSign);
+
+      // 05: Galeri Investasi & Lab Bisnis Digital (Modern Glass Atrium)
+      const labBody = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.0, 6.0), darkSlate);
+      labBody.position.set(-8.2, 2.5, 7.4);
+      labBody.castShadow = true;
+      labBody.receiveShadow = true;
+      tagClickable(labBody, `galeri-investasi`);
+      g.add(labBody);
+
+      // Glass Curtain Wall facing Plaza (East & North)
+      const glassCurtainE = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.8, 5.0), winMat);
+      glassCurtainE.position.set(-5.36, 2.3, 7.4);
+      tagClickable(glassCurtainE, `galeri-investasi`);
+      g.add(glassCurtainE);
+
+      const glassCurtainN = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.8, 0.2), winMat);
+      glassCurtainN.position.set(-8.2, 2.3, 4.38);
+      tagClickable(glassCurtainN, `galeri-investasi`);
+      g.add(glassCurtainN);
+
+      // LED Stock Ticker Strip above glass curtain
+      tickerMat = new THREE.MeshStandardMaterial({
+        map: createTickerTexture(),
+        emissive: 0x34d399,
+        emissiveMap: createTickerTexture(),
+        emissiveIntensity: 0.65,
+        roughness: 0.3
+      });
+      const tickerStrip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.55, 5.2), tickerMat);
+      tickerStrip.position.set(-5.32, 4.55, 7.4);
+      g.add(tickerStrip);
+
+      // Timber louver overhang
+      const labRoof = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.38, 6.6), woodTrim);
+      labRoof.position.set(-8.2, 5.15, 7.4);
+      labRoof.castShadow = true;
+      g.add(labRoof);
+
+      const labSignTex = createSignTexture(`GALERI INVESTASI`, `LAB PASAR MODAL & BISNIS`, `#17181a`, `#faf9f5`, `#f2b705`, 440, 110);
+      const labSign = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.9, 0.2), new THREE.MeshStandardMaterial({ map: labSignTex, roughness: 0.4 }));
+      labSign.position.set(-8.2, 5.75, 4.35);
+      tagClickable(labSign, `galeri-investasi`);
+      g.add(labSign);
+
+      scene.add(g);
+    }
+
+    function buildPlazaPelita() {
+      const g = new THREE.Group();
+      const graniteLight = makeMat(0xe3ded3, 0.82);
+      const graniteDark = makeMat(0x525d66, 0.82);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x3b8ea5,
+        roughness: 0.12,
+        metalness: 0.35
+      });
+      const woodMat = makeMat(0x9a643d, 0.78);
+      const goldMat = makeMat(0xf2b705, 0.3, 0.65);
+
+      // Circular Plaza Paving
+      const plazaBase = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.4, 0.14, 32), graniteLight);
+      plazaBase.position.set(2.5, 0.08, 3.2);
+      plazaBase.receiveShadow = true;
+      tagClickable(plazaBase, `plaza-pelita`);
+      g.add(plazaBase);
+
+      const innerRing = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.16, 28), graniteDark);
+      innerRing.position.set(2.5, 0.09, 3.2);
+      innerRing.receiveShadow = true;
+      g.add(innerRing);
+
+      // Reflecting Pool
+      const poolRim = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, 0.34, 24), graniteLight);
+      poolRim.position.set(2.5, 0.22, 3.2);
+      poolRim.castShadow = true;
+      poolRim.receiveShadow = true;
+      tagClickable(poolRim, `plaza-pelita`);
+      g.add(poolRim);
+
+      const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.85, 0.36, 24), waterMat);
+      poolWater.position.set(2.5, 0.23, 3.2);
+      g.add(poolWater);
+
+      // Tugu Obor Pelita Monument
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.2, 1.15), graniteDark);
+      plinth.position.set(2.5, 0.75, 3.2);
+      plinth.castShadow = true;
+      tagClickable(plinth, `plaza-pelita`);
+      g.add(plinth);
+
+      const obelisk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.48, 2.3, 6), graniteLight);
+      obelisk.position.set(2.5, 2.4, 3.2);
+      obelisk.castShadow = true;
+      tagClickable(obelisk, `plaza-pelita`);
+      g.add(obelisk);
+
+      const torchBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.24, 0.45, 12), goldMat);
+      torchBowl.position.set(2.5, 3.7, 3.2);
+      g.add(torchBowl);
+
+      const flameMat = new THREE.MeshStandardMaterial({
+        color: 0xf2b705,
+        emissive: 0xff9f1c,
+        emissiveIntensity: 0.45,
+        roughness: 0.3
+      });
+      lampMats.push(flameMat);
+      const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 1), flameMat);
+      flame.scale.set(0.8, 1.45, 0.8);
+      flame.position.set(2.5, 4.35, 3.2);
+      tagClickable(flame, `plaza-pelita`);
+      g.add(flame);
+
+      // 4 Plaza Wooden Benches arranged radially
+      const benchAngles = [0.65, 2.45, 3.8, 5.55];
+      benchAngles.forEach(ang => {
+        const r = 4.75;
+        const bx = 2.5 + Math.cos(ang) * r;
+        const bz = 3.2 + Math.sin(ang) * r;
+        const bench = new THREE.Group();
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.14, 0.65), woodMat);
+        seat.position.y = 0.45;
+        seat.castShadow = true;
+        bench.add(seat);
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.55), graniteDark);
+        legL.position.set(-0.75, 0.21, 0);
+        bench.add(legL);
+        const legR = legL.clone();
+        legR.position.x = 0.75;
+        bench.add(legR);
+        bench.position.set(bx, 0.1, bz);
+        bench.rotation.y = -ang + Math.PI / 2;
+        g.add(bench);
+      });
+
+      // Flagpole + Merah Putih Flag near Plaza North-West corner
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 6.2, 8), makeMat(0xe5e7eb, 0.3, 0.7));
+      pole.position.set(-2.6, 3.1, -0.4);
+      pole.castShadow = true;
+      g.add(pole);
+
+      const flagCanvas = document.createElement(`canvas`);
+      flagCanvas.width = 128;
+      flagCanvas.height = 80;
+      const fctx = flagCanvas.getContext(`2d`);
+      fctx.fillStyle = `#d92626`;
+      fctx.fillRect(0, 0, 128, 40);
+      fctx.fillStyle = `#ffffff`;
+      fctx.fillRect(0, 40, 128, 40);
+      const flagTex = new THREE.CanvasTexture(flagCanvas);
+      flagTex.colorSpace = THREE.SRGBColorSpace;
+      flagMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.65, 1.0, 8, 2),
+        new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.65 })
+      );
+      flagMesh.position.set(-1.75, 5.55, -0.4);
+      g.add(flagMesh);
+
+      // Campus Info Board
+      const boardPost = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.6, 0.16), graniteDark);
+      boardPost.position.set(-2.2, 1.1, 6.2);
+      boardPost.rotation.y = 0.4;
+      boardPost.castShadow = true;
+      g.add(boardPost);
+
+      const flyerColors = [0xf2b705, 0x3b8ea5, 0xffffff, 0xd96b43];
+      flyerColors.forEach((fc, idx) => {
+        const flyer = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.04), makeMat(fc, 0.6));
+        flyer.position.set(-2.55 + idx * 0.24, 1.25 + (idx % 2) * 0.25, 6.32 - idx * 0.09);
+        flyer.rotation.y = 0.4;
+        g.add(flyer);
+      });
+
+      scene.add(g);
+    }
+
+    function buildKafeOutdoor() {
+      const g = new THREE.Group();
+      const deckWood = makeMat(0xa67349, 0.8);
+      const kioskBodyMat = makeMat(0x1f4e5f, 0.68);
+      const darkBeam = makeMat(0x3a2e28, 0.82);
+      const counterMat = makeMat(0xf4efe6, 0.7);
+      const winMat = createWindowMaterial();
+
+      // Timber Deck Patio
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.22, 10.6), deckWood);
+      deck.position.set(14.8, 0.11, 2.5);
+      deck.receiveShadow = true;
+      tagClickable(deck, `kafe-kedai`);
+      g.add(deck);
+
+      // Coffee Kiosk Building
+      const kiosk = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 3.2), kioskBodyMat);
+      kiosk.position.set(17.4, 1.82, -0.6);
+      kiosk.castShadow = true;
+      kiosk.receiveShadow = true;
+      tagClickable(kiosk, `kafe-kedai`);
+      g.add(kiosk);
+
+      // Serving counter window & awning
+      const servingHole = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.4, 0.22), winMat);
+      servingHole.position.set(17.4, 1.8, 1.02);
+      g.add(servingHole);
+
+      const counterShelf = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 0.7), counterMat);
+      counterShelf.position.set(17.4, 1.12, 1.25);
+      counterShelf.castShadow = true;
+      g.add(counterShelf);
+
+      const awning = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.14, 1.4), makeMat(0xd99000, 0.7));
+      awning.position.set(17.4, 2.75, 1.45);
+      awning.rotation.x = 0.25;
+      awning.castShadow = true;
+      g.add(awning);
+
+      // Kiosk Signboard "KEDAI PELITA"
+      const cafeSignTex = createSignTexture(`KEDAI PELITA`, `KOPI & RUANG DISKUSI`, `#17181a`, `#faf9f5`, `#f2b705`, 420, 110);
+      const cafeSign = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 0.2), new THREE.MeshStandardMaterial({ map: cafeSignTex, roughness: 0.4 }));
+      cafeSign.position.set(17.4, 3.85, 0.95);
+      tagClickable(cafeSign, `kafe-kedai`);
+      g.add(cafeSign);
+
+      // Timber Pergola Canopy over Cafe Seating
+      const pergolaPosts = [
+        [10.0, -1.8], [14.0, -1.8],
+        [10.0, 6.8], [14.0, 6.8], [18.8, 6.8]
+      ];
+      pergolaPosts.forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.8, 0.24), darkBeam);
+        post.position.set(px, 2.1, pz);
+        post.castShadow = true;
+        g.add(post);
+      });
+
+      // Pergola overhead beams
+      for (let bz = -1.6; bz <= 6.8; bz += 1.68) {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.16, 0.18), darkBeam);
+        beam.position.set(14.5, 4.02, bz);
+        beam.castShadow = true;
+        g.add(beam);
+      }
+
+      // Warm String-Light Bulbs under Pergola (glow warmly in Sore Senja!)
+      for (let bx = 10.6; bx <= 18.4; bx += 1.55) {
+        for (let bz = 0.4; bz <= 6.2; bz += 2.6) {
+          const bulbMat = new THREE.MeshStandardMaterial({
+            color: 0xffe4a3,
+            emissive: 0xffaa33,
+            emissiveIntensity: 0.15,
+            roughness: 0.25
+          });
+          stringBulbMats.push(bulbMat);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), bulbMat);
+          bulb.position.set(bx, 3.82, bz);
+          g.add(bulb);
+        }
+      }
+
+      // 6 Outdoor Umbrella Tables + Laptop/Coffee Props
+      const umbrellaColors = [0xf2b705, 0xb84a39, 0x1f4e5f, 0x2b6e52, 0xd99000, 0x1f4e5f];
+      const tableCoords = [
+        [11.4, 0.2], [11.4, 3.4], [11.4, 6.0],
+        [14.8, 2.6], [14.8, 5.6], [18.0, 4.6]
+      ];
+      tableCoords.forEach(([tx, tz], i) => {
+        const tGroup = new THREE.Group();
+        const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.1, 14), counterMat);
+        tableTop.position.y = 0.78;
+        tableTop.castShadow = true;
+        tGroup.add(tableTop);
+
+        const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.78, 8), darkBeam);
+        tableLeg.position.y = 0.39;
+        tGroup.add(tableLeg);
+
+        // Stools
+        const stoolOffsets = [[-0.85, 0], [0.85, 0], [0, 0.85]];
+        stoolOffsets.forEach(([sx, sz]) => {
+          const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.46, 10), darkBeam);
+          stool.position.set(sx, 0.23, sz);
+          stool.castShadow = true;
+          tGroup.add(stool);
+        });
+
+        // Tiny laptop & coffee cup props
+        const laptop = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.22), makeMat(0x94a3b8, 0.4, 0.5));
+        laptop.position.set(-0.22, 0.85, 0.1);
+        tGroup.add(laptop);
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.12, 8), makeMat(0xffffff, 0.4));
+        cup.position.set(0.24, 0.89, -0.14);
+        tGroup.add(cup);
+
+        // Sun Umbrella on alternating tables
+        if (i % 2 === 0 || i === 3) {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.35, 8), darkBeam);
+          pole.position.y = 1.6;
+          tGroup.add(pole);
+
+          const canopy = new THREE.Mesh(
+            new THREE.ConeGeometry(1.45, 0.58, 8),
+            makeMat(umbrellaColors[i % umbrellaColors.length], 0.75)
+          );
+          canopy.position.y = 2.75;
+          canopy.castShadow = true;
+          tagClickable(canopy, `kafe-kedai`);
+          tGroup.add(canopy);
+        }
+
+        tGroup.position.set(tx, 0.22, tz);
+        g.add(tGroup);
+      });
+
+      scene.add(g);
+    }
+
+    function buildAmfiteaterDanUKM() {
+      const g = new THREE.Group();
+      const stepStone = makeMat(0xd6d1c6, 0.85);
+      const stageWood = makeMat(0x9e6942, 0.78);
+      const ukmBlue = makeMat(0x1f4e5f, 0.72);
+      const ukmGold = makeMat(0xf2b705, 0.65);
+      const ukmRed = makeMat(0xb84a39, 0.72);
+
+      // 3 Tiered Amphitheater Seating Steps
+      for (let i = 0; i < 3; i++) {
+        const tier = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.36 * (i + 1), 1.1), stepStone);
+        tier.position.set(6.5, 0.18 * (i + 1), 13.8 - i * 1.12);
+        tier.castShadow = true;
+        tier.receiveShadow = true;
+        tagClickable(tier, `amfiteater`);
+        g.add(tier);
+      }
+
+      // Mini Wooden Stage facing the steps
+      const stage = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.42, 2.8), stageWood);
+      stage.position.set(6.5, 0.21, 9.6);
+      stage.castShadow = true;
+      stage.receiveShadow = true;
+      tagClickable(stage, `amfiteater`);
+      g.add(stage);
+
+      // Stage Backdrop Banner Frame
+      const backdropPostL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.4, 0.16), ukmBlue);
+      backdropPostL.position.set(4.0, 1.4, 8.4);
+      g.add(backdropPostL);
+      const backdropPostR = backdropPostL.clone();
+      backdropPostR.position.x = 9.0;
+      g.add(backdropPostR);
+
+      const ukmBannerTex = createSignTexture(`PANGGUNG EKSPRESI UKM`, `SENI · KEWIRAUSAHAAN · BEM`, `#1f4e5f`, `#faf9f5`, `#f2b705`, 440, 110);
+      const ukmBanner = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.0, 0.14), new THREE.MeshStandardMaterial({ map: ukmBannerTex, roughness: 0.45 }));
+      ukmBanner.position.set(6.5, 2.0, 8.4);
+      tagClickable(ukmBanner, `amfiteater`);
+      g.add(ukmBanner);
+
+      // 2 Student Organization Booths (Lapak BEM & KSPM)
+      const booths = [
+        { x: 13.2, z: 11.8, roofMat: ukmRed, label: `STAN BEM` },
+        { x: 16.5, z: 11.8, roofMat: ukmGold, label: `KSPM INVEST` }
+      ];
+      booths.forEach(b => {
+        const boothG = new THREE.Group();
+        const table = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.82, 1.1), makeMat(0xffffff, 0.75));
+        table.position.y = 0.41;
+        table.castShadow = true;
+        tagClickable(table, `amfiteater`);
+        boothG.add(table);
+
+        // Tent poles + pitched canopy
+        [[-1.05, -0.48], [1.05, -0.48], [-1.05, 0.48], [1.05, 0.48]].forEach(([px, pz]) => {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), makeMat(0x3a3f46, 0.6));
+          p.position.set(px, 1.1, pz);
+          boothG.add(p);
+        });
+        const tentRoof = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.75, 4), b.roofMat);
+        tentRoof.position.y = 2.45;
+        tentRoof.rotation.y = Math.PI / 4;
+        tentRoof.castShadow = true;
+        tagClickable(tentRoof, `amfiteater`);
+        boothG.add(tentRoof);
+
+        boothG.position.set(b.x, 0.05, b.z);
+        g.add(boothG);
+      });
+
+      scene.add(g);
+    }
+
+    function buildGerbangDanParkir() {
+      const g = new THREE.Group();
+      const pillarMat = makeMat(0xebe5d9, 0.8);
+      const accentSlate = makeMat(0x1f4e5f, 0.7);
+      const goldMat = makeMat(0xf2b705, 0.4, 0.4);
+
+      // Gate Pillars
+      const pL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 4.2, 1.2), pillarMat);
+      pL.position.set(-5.6, 2.1, 15.2);
+      pL.castShadow = true;
+      tagClickable(pL, `gerbang-kampus`);
+      g.add(pL);
+
+      const pR = pL.clone();
+      pR.position.x = 1.6;
+      tagClickable(pR, `gerbang-kampus`);
+      g.add(pR);
+
+      // Gate Arch Beam + Sign
+      const arch = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.9, 1.35), accentSlate);
+      arch.position.set(-2.0, 4.45, 15.2);
+      arch.castShadow = true;
+      tagClickable(arch, `gerbang-kampus`);
+      g.add(arch);
+
+      const gateSignTex = createSignTexture(`GERBANG STIE PELITA NUSANTARA`, `SELAMAT DATANG MAHASISWA`, `#17181a`, `#faf9f5`, `#f2b705`, 560, 110);
+      const gateSign = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.95, 0.18), new THREE.MeshStandardMaterial({ map: gateSignTex, roughness: 0.4 }));
+      gateSign.position.set(-2.0, 4.45, 15.92);
+      tagClickable(gateSign, `gerbang-kampus`);
+      g.add(gateSign);
+
+      // Security Post
+      const posSatpam = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.2), pillarMat);
+      posSatpam.position.set(-8.2, 1.2, 14.5);
+      posSatpam.castShadow = true;
+      tagClickable(posSatpam, `gerbang-kampus`);
+      g.add(posSatpam);
+      const posRoof = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.25, 2.7), accentSlate);
+      posRoof.position.set(-8.2, 2.5, 14.5);
+      posRoof.castShadow = true;
+      g.add(posRoof);
+
+      // Motorcycle Parking Bay (West of Gate)
+      const parkPad = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.12, 3.6), makeMat(0x7c828a, 0.88));
+      parkPad.position.set(-15.5, 0.06, 14.2);
+      parkPad.receiveShadow = true;
+      tagClickable(parkPad, `gerbang-kampus`);
+      g.add(parkPad);
+
+      // Parking Canopy
+      const parkRoof = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.16, 3.8), accentSlate);
+      parkRoof.position.set(-15.5, 2.55, 14.2);
+      parkRoof.rotation.x = 0.08;
+      parkRoof.castShadow = true;
+      g.add(parkRoof);
+      [-19.8, -15.5, -11.2].forEach(px => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.5, 0.18), goldMat);
+        post.position.set(px, 1.25, 12.6);
+        post.castShadow = true;
+        g.add(post);
+      });
+
+      // Row of Stylized Scooters / Motorbikes
+      const bikeColors = [0x1f4e5f, 0xb84a39, 0x22262b, 0xe2e8f0, 0x2b6e52, 0xd99000, 0x3b8ea5, 0x17181a];
+      for (let i = 0; i < 8; i++) {
+        const bx = -19.2 + i * 1.05;
+        const bike = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 1.15), makeMat(bikeColors[i], 0.55));
+        body.position.y = 0.48;
+        body.castShadow = true;
+        bike.add(body);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.6), makeMat(0x1f2429, 0.8));
+        seat.position.set(0, 0.74, -0.1);
+        bike.add(seat);
+        const frontShield = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.55, 0.22), makeMat(bikeColors[i], 0.5));
+        frontShield.position.set(0, 0.82, 0.42);
+        bike.add(frontShield);
+        const wheelMat = makeMat(0x1c1e22, 0.9);
+        const wF = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 10), wheelMat);
+        wF.rotation.z = Math.PI / 2;
+        wF.position.set(0, 0.22, 0.42);
+        bike.add(wF);
+        const wB = wF.clone();
+        wB.position.z = -0.42;
+        bike.add(wB);
+        bike.position.set(bx, 0.12, 14.2);
+        g.add(bike);
+      }
+
+      // Campus Shuttle / Sedan parked near East gate curb
+      const car = new THREE.Group();
+      const carBody = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.85, 1.65), makeMat(0xf5f5f7, 0.4, 0.3));
+      carBody.position.y = 0.62;
+      carBody.castShadow = true;
+      car.add(carBody);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 1.45), makeMat(0x284b5c, 0.25, 0.4));
+      cabin.position.set(-0.15, 1.32, 0);
+      cabin.castShadow = true;
+      car.add(cabin);
+      car.position.set(8.5, 0.1, 17.5);
+      g.add(car);
+
+      scene.add(g);
+    }
+
+    function createTree(x, z, scale, type) {
+      const t = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, 2.2 * scale, 7),
+        makeMat(0x6e4e37, 0.9)
+      );
+      trunk.position.y = 1.1 * scale;
+      trunk.castShadow = true;
+      t.add(trunk);
+
+      if (type === `palm`) {
+        const frondMat = makeMat(0x4c8a46, 0.82);
+        for (let a = 0; a < 5; a++) {
+          const frond = new THREE.Mesh(new THREE.BoxGeometry(0.55 * scale, 0.14 * scale, 2.2 * scale), frondMat);
+          frond.position.y = 2.25 * scale;
+          frond.rotation.y = (a * Math.PI * 2) / 5;
+          frond.rotation.x = 0.28;
+          frond.castShadow = true;
+          t.add(frond);
+        }
+      } else {
+        const leafColors = [0x4c8743, 0x5c9c4e, 0x3e763a];
+        const puffs = [
+          [0, 2.6, 0, 1.35],
+          [-0.75, 2.2, 0.45, 0.95],
+          [0.7, 2.3, -0.4, 1.0]
+        ];
+        puffs.forEach(([px, py, pz, r], idx) => {
+          const foliage = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(r * scale, 1),
+            makeMat(leafColors[idx], 0.85)
+          );
+          foliage.position.set(px * scale, py * scale, pz * scale);
+          foliage.castShadow = true;
+          foliage.receiveShadow = true;
+          t.add(foliage);
+        });
+      }
+      t.position.set(x, 0.05, z);
+      return t;
+    }
+
+    function buildTreesAndLamps() {
+      const g = new THREE.Group();
+      const treeSpecs = [
+        [-21, -12, 1.25, `canopy`],
+        [-19, -4, 1.05, `palm`],
+        [-21, 5, 1.2, `canopy`],
+        [-22, 12, 1.0, `palm`],
+        [12, -13, 1.3, `canopy`],
+        [18, -11, 1.1, `palm`],
+        [22, -4, 1.25, `canopy`],
+        [22, 6, 1.15, `canopy`],
+        [21, 13, 1.05, `palm`],
+        [1.5, -14, 1.15, `canopy`],
+        [-4.5, 11.2, 0.9, `palm`],
+        [8.5, -2.5, 1.05, `canopy`],
+        [1.5, 13.8, 0.95, `palm`]
+      ];
+      treeSpecs.forEach(([tx, tz, sc, tp]) => {
+        g.add(createTree(tx, tz, sc, tp));
+      });
+
+      // Campus Walkway Lamp Posts
+      const lampCoords = [
+        [-4.6, 1.2], [0.6, 1.2], [-4.6, 8.8], [0.6, 8.8], [8.8, 0.8], [10.4, 9.4]
+      ];
+      lampCoords.forEach(([lx, lz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.1, 6), makeMat(0x283038, 0.6));
+        post.position.set(lx, 1.55, lz);
+        post.castShadow = true;
+        g.add(post);
+
+        const headMat = new THREE.MeshStandardMaterial({
+          color: 0xfef3c7,
+          emissive: 0xffb74d,
+          emissiveIntensity: 0.0,
+          roughness: 0.25
+        });
+        lampMats.push(headMat);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), headMat);
+        head.position.set(lx, 3.15, lz);
+        g.add(head);
+      });
+
+      scene.add(g);
+    }
+
+    function buildClouds() {
+      const cloudMat = makeMat(0xffffff, 0.95, 0);
+      cloudMat.transparent = true;
+      cloudMat.opacity = 0.82;
+      const cloudPos = [
+        [-22, 20, -14, 1.1],
+        [14, 22, -16, 1.3],
+        [24, 19, 12, 0.9]
+      ];
+      cloudPos.forEach(([cx, cy, cz, sc]) => {
+        const cg = new THREE.Group();
+        [[0, 0, 0, 1.4], [-1.2, -0.2, 0.2, 1.0], [1.2, -0.15, -0.2, 1.1]].forEach(([px, py, pz, r]) => {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(r * sc, 10, 10), cloudMat);
+          puff.position.set(px * sc, py * sc, pz * sc);
+          cg.add(puff);
+        });
+        cg.position.set(cx, cy, cz);
+        cg.userData.baseZ = cz;
+        cg.userData.speed = 0.45 + Math.random() * 0.35;
+        scene.add(cg);
+        cloudGroups.push(cg);
+      });
+    }
+
+    // =========================================================================
+    // 5. AGEN MAHASISWA HIDUP (WALKERS, DISKUSI, DUDUK DI PLAZA & KAFE)
+    // =========================================================================
+    function createStudentMesh(shirtColor, hasBackpack, isSeated) {
+      const root = new THREE.Group();
+      const skinMat = makeMat(0xd9a684, 0.8);
+      const hairMat = makeMat(0x211d1c, 0.85);
+      const shirtMat = makeMat(shirtColor, 0.78);
+      const pantsMat = makeMat(0x2a3342, 0.82);
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), skinMat);
+      head.position.y = isSeated ? 1.02 : 1.32;
+      head.castShadow = true;
+      root.add(head);
+
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+      hair.position.y = isSeated ? 1.05 : 1.35;
+      root.add(hair);
+
+      // Torso
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.24), shirtMat);
+      torso.position.y = isSeated ? 0.66 : 0.92;
+      torso.castShadow = true;
+      root.add(torso);
+
+      // Backpack
+      if (hasBackpack) {
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.14), makeMat(0x3a4048, 0.8));
+        pack.position.set(0, isSeated ? 0.66 : 0.92, -0.17);
+        pack.castShadow = true;
+        root.add(pack);
+      }
+
+      // Legs
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, isSeated ? 0.42 : 0.56, 0.15), pantsMat);
+      const legR = legL.clone();
+      if (isSeated) {
+        legL.rotation.x = -Math.PI / 2;
+        legR.rotation.x = -Math.PI / 2;
+        legL.position.set(-0.1, 0.42, 0.18);
+        legR.position.set(0.1, 0.42, 0.18);
+      } else {
+        legL.position.set(-0.1, 0.32, 0);
+        legR.position.set(0.1, 0.32, 0);
+      }
+      legL.castShadow = true;
+      legR.castShadow = true;
+      root.add(legL);
+      root.add(legR);
+
+      return { root, legL, legR, torso, head };
+    }
+
+    function buildStudents() {
+      const shirtPalette = [
+        0x1f4e5f, // Jas Almamater STIE Pelita Nusantara
+        0xf2b705, // Kuning Mustar Kasual
+        0xb84a39, // Terakota Batik
+        0xfaf9f5, // Kemeja Putih Kuliah
+        0x2b6e52, // Hijau Kampus
+        0x475569, // Abu-abu Kasual
+        0x0ea5e9  // Biru Muda
+      ];
+
+      // A) 22 Walking Students along natural campus routes
+      const routes = [
+        [[-2.0, 15.0], [-2.0, 3.2], [-6.0, -1.5]],
+        [[-6.0, -1.5], [-2.0, 3.2], [11.0, 3.2]],
+        [[-12.5, -3.5], [-12.5, 3.2], [-10.0, 6.2]],
+        [[-2.0, 14.5], [-2.0, 6.8], [-5.2, 6.8]],
+        [[11.2, 3.2], [2.5, 0.5], [-4.2, -1.5]],
+        [[-1.8, 15.5], [-12.0, 14.5], [-14.0, 11.2]],
+        [[5.5, 3.2], [6.5, 9.2], [12.5, 11.0]]
+      ];
+
+      for (let i = 0; i < 22; i++) {
+        const route = routes[i % routes.length];
+        const color = shirtPalette[i % shirtPalette.length];
+        const st = createStudentMesh(color, i % 3 !== 0, false);
+        const startPt = route[0];
+        st.root.position.set(startPt[0], 0.08, startPt[1]);
+        scene.add(st.root);
+
+        studentAgents.push({
+          type: `walker`,
+          mesh: st,
+          route: route,
+          segIdx: i % (route.length - 1),
+          progress: (i * 0.23) % 1,
+          speed: 1.55 + (i % 5) * 0.25,
+          phase: i * 0.9,
+          priority: i
+        });
+      }
+
+      // B) 12 Conversing Students in small clusters (Plaza, Lobby, UKM Booths)
+      const clusters = [
+        // Plaza group 1
+        { cx: 0.2, cz: 4.8, r: 0.65, count: 3 },
+        // Gedung Utama lobby steps
+        { cx: -6.0, cz: -1.8, r: 0.7, count: 3 },
+        // Outside Galeri Investasi
+        { cx: -4.4, cz: 6.4, r: 0.6, count: 2 },
+        // UKM Booth visitors + Stage Performer
+        { cx: 13.2, cz: 10.6, r: 0.55, count: 2 },
+        { cx: 6.5, cz: 9.6, r: 0.4, count: 2 }
+      ];
+      let cIdx = 22;
+      clusters.forEach(cl => {
+        for (let j = 0; j < cl.count; j++) {
+          const ang = (j * Math.PI * 2) / cl.count + 0.4;
+          const st = createStudentMesh(shirtPalette[cIdx % shirtPalette.length], j === 0, false);
+          st.root.position.set(cl.cx + Math.cos(ang) * cl.r, 0.1, cl.cz + Math.sin(ang) * cl.r);
+          st.root.rotation.y = Math.atan2(-Math.cos(ang), -Math.sin(ang));
+          scene.add(st.root);
+          studentAgents.push({
+            type: `chat`,
+            mesh: st,
+            baseRot: st.root.rotation.y,
+            phase: cIdx * 1.1,
+            priority: cIdx
+          });
+          cIdx++;
+        }
+      });
+
+      // C) 8 Seated Students (Cafe Tables + Amphitheater Steps)
+      const seats = [
+        [11.4 - 0.85, 0.25, 0.2, Math.PI / 2],
+        [11.4 + 0.85, 0.25, 0.2, -Math.PI / 2],
+        [14.8 - 0.85, 0.25, 2.6, Math.PI / 2],
+        [14.8, 0.25, 2.6 + 0.85, Math.PI],
+        [14.8 + 0.85, 0.25, 5.6, -Math.PI / 2],
+        [5.2, 0.36, 11.6, Math.PI],
+        [6.8, 0.72, 12.7, Math.PI],
+        [8.0, 0.36, 11.6, Math.PI]
+      ];
+      seats.forEach(([sx, sy, sz, rot], idx) => {
+        const st = createStudentMesh(shirtPalette[(cIdx + idx) % shirtPalette.length], false, true);
+        st.root.position.set(sx, sy, sz);
+        st.root.rotation.y = rot;
+        scene.add(st.root);
+        studentAgents.push({
+          type: `seated`,
+          mesh: st,
+          phase: idx * 1.3,
+          priority: cIdx + idx
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. ANIMASI & PROYEKSI PIN 3D KE 2D
+    // =========================================================================
+    function updateCameraTransform() {
+      const aspect = Math.max(0.5, renderer.domElement.clientWidth / Math.max(1, renderer.domElement.clientHeight));
+      const halfH = camState.frustumSize / (2 * camState.zoom);
+      const halfW = halfH * aspect;
+      camera.left = -halfW;
+      camera.right = halfW;
+      camera.top = halfH;
+      camera.bottom = -halfH;
+      camera.updateProjectionMatrix();
+
+      const sinP = Math.sin(camState.polar);
+      const cosP = Math.cos(camState.polar);
+      const sinA = Math.sin(camState.azimuth);
+      const cosA = Math.cos(camState.azimuth);
+
+      camera.position.set(
+        camState.target.x + camState.distance * sinP * sinA,
+        camState.target.y + camState.distance * cosP,
+        camState.target.z + camState.distance * sinP * cosA
+      );
+      camera.lookAt(camState.target);
+    }
+
+    function updateHotspotPinsProjection() {
+      if (!showPins) return;
+      const viewport = document.getElementById(`diorama-viewport`);
+      if (!viewport) return;
+      const w = viewport.clientWidth;
+      const h = viewport.clientHeight;
+      const tmp = new THREE.Vector3();
+
+      CAMPUS_HOTSPOTS.forEach(spot => {
+        const el = hotspotPinEls[spot.id];
+        if (!el) return;
+        tmp.set(spot.pinPos.x, spot.pinPos.y, spot.pinPos.z);
+        tmp.project(camera);
+        const x = (tmp.x * 0.5 + 0.5) * w;
+        const y = (-tmp.y * 0.5 + 0.5) * h;
+
+        const isVisible = tmp.z < 1 && x > -40 && x < w + 40 && y > -20 && y < h + 40;
+        if (isVisible) {
+          el.style.display = `inline-flex`;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+        } else {
+          el.style.display = `none`;
+        }
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      if (autoOrbit && !pointerState.isDown) {
+        camState.goalAzimuth += dt * 0.22;
+      }
+
+      // Smooth Camera Damping
+      const lerpAmt = 1 - Math.pow(0.001, dt);
+      camState.target.lerp(camState.goalTarget, lerpAmt);
+      camState.azimuth += (camState.goalAzimuth - camState.azimuth) * lerpAmt;
+      camState.polar += (camState.goalPolar - camState.polar) * lerpAmt;
+      camState.zoom += (camState.goalZoom - camState.zoom) * lerpAmt;
+      updateCameraTransform();
+
+      // Update Zoom stat readout smoothly
+      const zoomStatEl = document.getElementById(`stat-zoom-val`);
+      if (zoomStatEl) {
+        zoomStatEl.textContent = `${camState.zoom.toFixed(2)}×`;
+      }
+
+      // Stock ticker scroll in Galeri Investasi
+      if (tickerMat && tickerMat.map) {
+        tickerMat.map.offset.x = (elapsed * 0.08) % 1;
+      }
+
+      // Flag gentle wave
+      if (flagMesh) {
+        flagMesh.rotation.y = Math.sin(elapsed * 3.2) * 0.16;
+      }
+
+      // Drift clouds slowly
+      cloudGroups.forEach(cg => {
+        cg.position.x += dt * cg.userData.speed;
+        if (cg.position.x > 34) cg.position.x = -34;
+      });
+
+      // Animate Student Agents
+      studentAgents.forEach(ag => {
+        const visible = ag.priority < activeCrowdCount;
+        ag.mesh.root.visible = visible;
+        if (!visible) return;
+
+        if (ag.type === `walker`) {
+          const segStart = ag.route[ag.segIdx];
+          const segEnd = ag.route[(ag.segIdx + 1) % ag.route.length];
+          const dx = segEnd[0] - segStart[0];
+          const dz = segEnd[1] - segStart[1];
+          const dist = Math.max(0.01, Math.hypot(dx, dz));
+
+          ag.progress += (dt * ag.speed) / dist;
+          if (ag.progress >= 1) {
+            ag.progress -= 1;
+            ag.segIdx = (ag.segIdx + 1) % ag.route.length;
+          }
+
+          const p0 = ag.route[ag.segIdx];
+          const p1 = ag.route[(ag.segIdx + 1) % ag.route.length];
+          const px = p0[0] + (p1[0] - p0[0]) * ag.progress;
+          const pz = p0[1] + (p1[1] - p0[1]) * ag.progress;
+          ag.mesh.root.position.x = px;
+          ag.mesh.root.position.z = pz;
+          ag.mesh.root.rotation.y = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);
+
+          const swing = Math.sin(elapsed * 7.5 + ag.phase) * 0.42;
+          ag.mesh.legL.rotation.x = swing;
+          ag.mesh.legR.rotation.x = -swing;
+          ag.mesh.torso.position.y = 0.92 + Math.abs(Math.sin(elapsed * 7.5 + ag.phase)) * 0.03;
+        } else if (ag.type === `chat`) {
+          ag.mesh.head.rotation.y = Math.sin(elapsed * 1.8 + ag.phase) * 0.25;
+          ag.mesh.root.rotation.y = ag.baseRot + Math.sin(elapsed * 0.9 + ag.phase) * 0.08;
+        } else if (ag.type === `seated`) {
+          ag.mesh.head.rotation.x = Math.sin(elapsed * 1.4 + ag.phase) * 0.08 - 0.1;
+        }
+      });
+
+      updateHotspotPinsProjection();
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 7. INTERAKSI POINTER, SENTUH, KEYBOARD & RAYCASTING
+    // =========================================================================
+    function bindViewportEvents() {
+      const viewport = document.getElementById(`diorama-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener(`contextmenu`, e => e.preventDefault());
+
+      viewport.addEventListener(`pointerdown`, e => {
+        if (e.target.closest(`.hotspot-pin`) || e.target.closest(`.hud-zoom-cluster`)) return;
+        pointerState.isDown = true;
+        pointerState.isPanning = e.button === 2 || e.shiftKey;
+        pointerState.startX = e.clientX;
+        pointerState.startY = e.clientY;
+        pointerState.lastX = e.clientX;
+        pointerState.lastY = e.clientY;
+        pointerState.movedDist = 0;
+        viewport.classList.add(`is-dragging`);
+        viewport.setPointerCapture(e.pointerId);
+      });
+
+      viewport.addEventListener(`pointermove`, e => {
+        const rect = viewport.getBoundingClientRect();
+        if (pointerState.isDown) {
+          const dx = e.clientX - pointerState.lastX;
+          const dy = e.clientY - pointerState.lastY;
+          pointerState.movedDist += Math.hypot(dx, dy);
+          pointerState.lastX = e.clientX;
+          pointerState.lastY = e.clientY;
+
+          if (pointerState.isPanning) {
+            const panScale = 0.045 / camState.zoom;
+            const sinA = Math.sin(camState.azimuth);
+            const cosA = Math.cos(camState.azimuth);
+            // Move target along ground plane relative to camera yaw
+            camState.goalTarget.x -= (dx * cosA + dy * sinA) * panScale;
+            camState.goalTarget.z -= (-dx * sinA + dy * cosA) * panScale;
+            camState.goalTarget.x = Math.max(-22, Math.min(22, camState.goalTarget.x));
+            camState.goalTarget.z = Math.max(-16, Math.min(18, camState.goalTarget.z));
+          } else {
+            if (autoOrbit) setAutoOrbit(false);
+            camState.goalAzimuth -= dx * 0.0075;
+            camState.goalPolar = Math.max(0.35, Math.min(1.24, camState.goalPolar - dy * 0.0065));
+            clearPresetButtons();
+          }
+          return;
+        }
+
+        // Hover raycast check for cursor feedback
+        pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length > 0) {
+          hoveredHotspotId = hits[0].object.userData.hotspotId;
+          viewport.classList.add(`is-pointer`);
+        } else {
+          hoveredHotspotId = null;
+          viewport.classList.remove(`is-pointer`);
+        }
+      });
+
+      viewport.addEventListener(`pointerup`, e => {
+        if (!pointerState.isDown) return;
+        pointerState.isDown = false;
+        viewport.classList.remove(`is-dragging`);
+        if (viewport.hasPointerCapture(e.pointerId)) {
+          viewport.releasePointerCapture(e.pointerId);
+        }
+
+        // Click detection (< 6px drag)
+        if (pointerState.movedDist < 6) {
+          const rect = viewport.getBoundingClientRect();
+          pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(clickableMeshes, false);
+          if (hits.length > 0 && hits[0].object.userData.hotspotId) {
+            selectHotspot(hits[0].object.userData.hotspotId, true);
+          }
+        }
+      });
+
+      viewport.addEventListener(`wheel`, e => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        adjustZoom(delta);
+      }, { passive: false });
+
+      // Resize Observer
+      window.addEventListener(`resize`, () => {
+        if (!renderer || !viewport) return;
+        renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+        updateCameraTransform();
+      });
+
+      // Keyboard navigation when viewport is focused or general shortcuts
+      window.addEventListener(`keydown`, e => {
+        if (e.target && [`INPUT`, `TEXTAREA`, `SELECT`].includes(e.target.tagName)) return;
+        if (e.key === `ArrowLeft`) { rotateStep(-Math.PI / 12); }
+        else if (e.key === `ArrowRight`) { rotateStep(Math.PI / 12); }
+        else if (e.key === `+` || e.key === `=`) { adjustZoom(0.15); }
+        else if (e.key === `-` || e.key === `_`) { adjustZoom(-0.15); }
+      });
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING & HOISTED CONTROL HANDLERS
+    // =========================================================================
+    function initUI() {
+      const pinLayer = document.getElementById(`hotspot-layer`);
+      const facilityGrid = document.getElementById(`facility-grid`);
+      if (pinLayer) pinLayer.innerHTML = ``;
+      if (facilityGrid) facilityGrid.innerHTML = ``;
+
+      CAMPUS_HOTSPOTS.forEach(spot => {
+        // 3D Overlay Pin
+        if (pinLayer) {
+          const pin = document.createElement(`button`);
+          pin.type = `button`;
+          pin.className = `hotspot-pin` + (spot.id === activeHotspotId ? ` is-active` : ``);
+          pin.setAttribute(`aria-label`, `Lihat detail ${spot.title}`);
+          pin.innerHTML = `<span class="hotspot-num">${spot.num}</span><span>${spot.shortLabel}</span>`;
+          pin.onclick = function() {
+            selectHotspot(spot.id, true);
+          };
+          pinLayer.appendChild(pin);
+          hotspotPinEls[spot.id] = pin;
+        }
+
+        // Bottom Directory Card
+        if (facilityGrid) {
+          const card = document.createElement(`button`);
+          card.type = `button`;
+          card.className = `facility-card` + (spot.id === activeHotspotId ? ` is-selected` : ``);
+          card.id = `card-${spot.id}`;
+          card.innerHTML = `
+            <div class="facility-card-top">
+              <span class="index-badge">${spot.num}</span>
+              <span class="category-chip">${spot.category}</span>
+            </div>
+            <h3 class="facility-card-title">${spot.title}</h3>
+            <p class="facility-card-sub">${spot.capacity}</p>
+          `;
+          card.onclick = function() {
+            selectHotspot(spot.id, true);
+          };
+          facilityGrid.appendChild(card);
+        }
+      });
+
+      renderDetailPanel(activeHotspotId);
+    }
+
+    function renderDetailPanel(hotspotId) {
+      const spot = CAMPUS_HOTSPOTS.find(s => s.id === hotspotId);
+      if (!spot) return;
+
+      const elNum = document.getElementById(`detail-num`);
+      const elCat = document.getElementById(`detail-cat`);
+      const elTitle = document.getElementById(`detail-title`);
+      const elDesc = document.getElementById(`detail-desc`);
+      const elAct = document.getElementById(`detail-activity`);
+      const elCap = document.getElementById(`detail-capacity`);
+      const elPeak = document.getElementById(`detail-peak`);
+
+      if (elNum) elNum.textContent = spot.num;
+      if (elCat) elCat.textContent = spot.category;
+      if (elTitle) elTitle.textContent = spot.title;
+      if (elDesc) elDesc.textContent = spot.desc;
+      if (elAct) elAct.textContent = spot.activity;
+      if (elCap) elCap.textContent = spot.capacity;
+      if (elPeak) elPeak.textContent = spot.peak;
+
+      CAMPUS_HOTSPOTS.forEach(s => {
+        const pin = hotspotPinEls[s.id];
+        if (pin) pin.classList.toggle(`is-active`, s.id === hotspotId);
+        const card = document.getElementById(`card-${s.id}`);
+        if (card) card.classList.toggle(`is-selected`, s.id === hotspotId);
+      });
+    }
+
+    function selectHotspot(hotspotId, flyCamera) {
+      activeHotspotId = hotspotId;
+      renderDetailPanel(hotspotId);
+      if (flyCamera) {
+        focusCurrentHotspot();
+      }
+    }
+
+    function focusCurrentHotspot() {
+      const spot = CAMPUS_HOTSPOTS.find(s => s.id === activeHotspotId);
+      if (!spot) return;
+      setAutoOrbit(false);
+      clearPresetButtons();
+      camState.goalTarget.set(spot.focusTarget.x, spot.focusTarget.y, spot.focusTarget.z);
+      camState.goalZoom = spot.focusZoom;
+      camState.goalAzimuth = spot.focusAzimuth;
+      camState.goalPolar = 0.92;
+    }
+
+    function nextHotspot() {
+      const idx = CAMPUS_HOTSPOTS.findIndex(s => s.id === activeHotspotId);
+      const next = CAMPUS_HOTSPOTS[(idx + 1) % CAMPUS_HOTSPOTS.length];
+      selectHotspot(next.id, true);
+    }
+
+    function clearPresetButtons() {
+      [`btn-cam-iso`, `btn-cam-plaza`, `btn-cam-cafe`, `btn-cam-top`].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove(`is-active`);
+      });
+    }
+
+    function setCameraPreset(preset) {
+      setAutoOrbit(false);
+      clearPresetButtons();
+      const btn = document.getElementById(`btn-cam-${preset}`);
+      if (btn) btn.classList.add(`is-active`);
+
+      if (preset === `iso`) {
+        camState.goalTarget.set(0, 1.8, 2.0);
+        camState.goalAzimuth = Math.PI / 4;
+        camState.goalPolar = 0.94;
+        camState.goalZoom = 1.05;
+      } else if (preset === `plaza`) {
+        selectHotspot(`plaza-pelita`, true);
+        if (btn) btn.classList.add(`is-active`);
+      } else if (preset === `cafe`) {
+        selectHotspot(`kafe-kedai`, true);
+        if (btn) btn.classList.add(`is-active`);
+      } else if (preset === `top`) {
+        camState.goalTarget.set(0, 1.0, 2.0);
+        camState.goalAzimuth = 0.0;
+        camState.goalPolar = 0.24;
+        camState.goalZoom = 0.98;
+      }
+    }
+
+    function rotateStep(deltaRad) {
+      setAutoOrbit(false);
+      clearPresetButtons();
+      camState.goalAzimuth += deltaRad;
+    }
+
+    function adjustZoom(delta) {
+      camState.goalZoom = Math.max(0.65, Math.min(2.35, camState.goalZoom + delta));
+    }
+
+    function setAutoOrbit(enabled) {
+      autoOrbit = enabled;
+      const btn = document.getElementById(`btn-auto-orbit`);
+      if (!btn) return;
+      btn.classList.toggle(`is-active`, autoOrbit);
+      btn.textContent = autoOrbit ? `Orbit Otomatis: Aktif` : `Orbit Otomatis: Mati`;
+    }
+
+    function toggleAutoOrbit() {
+      setAutoOrbit(!autoOrbit);
+    }
+
+    function setTimeOfDay(timeKey) {
+      applyTimeOfDay(timeKey, false);
+    }
+
+    function applyTimeOfDay(timeKey, immediate) {
+      if (!TIME_PRESETS[timeKey]) return;
+      currentTimeKey = timeKey;
+      const preset = TIME_PRESETS[timeKey];
+
+      [`pagi`, `siang`, `sore`].forEach(k => {
+        const b = document.getElementById(`btn-time-${k}`);
+        if (b) b.classList.toggle(`is-active`, k === timeKey);
+      });
+
+      const metaClock = document.getElementById(`hud-clock-meta`);
+      if (metaClock) metaClock.textContent = preset.label;
+
+      if (!scene) return;
+      scene.background = new THREE.Color(preset.bgHex);
+      if (scene.fog) scene.fog.color = new THREE.Color(preset.fogHex);
+
+      if (sunLight) {
+        sunLight.color.setHex(preset.sunColor);
+        sunLight.intensity = preset.sunIntensity;
+        sunLight.position.set(preset.sunPos[0], preset.sunPos[1], preset.sunPos[2]);
+      }
+      if (hemiLight) {
+        hemiLight.color.setHex(preset.hemiSky);
+        hemiLight.groundColor.setHex(preset.hemiGround);
+        hemiLight.intensity = preset.hemiIntensity;
+      }
+
+      windowMats.forEach(m => { m.emissiveIntensity = preset.windowGlow; });
+      lampMats.forEach(m => { m.emissiveIntensity = preset.lampGlow > 0 ? 1.15 : 0.25; });
+      stringBulbMats.forEach(m => { m.emissiveIntensity = preset.lampGlow > 0 ? 1.45 : 0.15; });
+
+      if (cafePointLight) cafePointLight.intensity = preset.lampGlow > 0 ? 18.0 : 0;
+      if (plazaPointLight) plazaPointLight.intensity = preset.lampGlow > 0 ? 14.0 : 0;
+    }
+
+    function setCrowdCount(val) {
+      activeCrowdCount = Math.max(10, Math.min(42, parseInt(val, 10) || 42));
+      const lbl = document.getElementById(`crowd-label-val`);
+      const statEl = document.getElementById(`stat-students-val`);
+      const hudStatus = document.getElementById(`hud-activity-status`);
+
+      if (lbl) lbl.textContent = `${activeCrowdCount} Mahasiswa`;
+      if (statEl) statEl.textContent = `${activeCrowdCount}`;
+
+      let mood = `Kampus Ramai`;
+      if (activeCrowdCount <= 18) mood = `Suasana Tenang`;
+      else if (activeCrowdCount <= 30) mood = `Aktivitas Normal`;
+      if (hudStatus) hudStatus.textContent = `${activeCrowdCount} Mahasiswa Aktif · ${mood}`;
+    }
+
+    function toggleHotspotPins() {
+      showPins = !showPins;
+      const layer = document.getElementById(`hotspot-layer`);
+      const btn = document.getElementById(`btn-toggle-pins`);
+      if (layer) layer.classList.toggle(`is-hidden`, !showPins);
+      if (btn) {
+        btn.classList.toggle(`is-active`, showPins);
+        btn.setAttribute(`aria-pressed`, showPins ? `true` : `false`);
+        btn.textContent = showPins ? `Pin Aktif` : `Pin Tersembunyi`;
+      }
+    }
+
+    // Boot Sequence
+    window.addEventListener(`DOMContentLoaded`, () => {
+      initUI();
+      buildScene();
+      bindViewportEvents();
+      animate();
+    });
+  </script>
+</body>
+</html>
