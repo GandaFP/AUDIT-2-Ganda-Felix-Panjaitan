@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Living Book: Audit Siklus Penjualan PT MTI (Arens Bab 14)</title>
+<style>
+  :root {
+    --bg-wood: #2c1d11;
+    --paper-base: #fdfbf7;
+    --paper-edge: #eedec4;
+    --ink: #2b2b2b;
+    --pencil: #5c5c5c;
+    --stamp-red: #c0392b;
+    --cardboard: #d7ba89;
+    --accent-blue: #2980b9;
+    --postit-yellow: #fff799;
+    --shadow-depth: rgba(40, 25, 10, 0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at center, #3d2716, #1a0f07);
+    font-family: 'Georgia', serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    padding: 20px;
+    perspective: 2000px;
+  }
+
+  /* Toolbar & Teacher Mode */
+  .top-bar {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    color: #eedec4;
+    font-family: sans-serif;
+  }
+  .top-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .top-btn:hover { background: rgba(255,255,255,0.25); }
+
+  /* 3D Book Container */
+  .book-stage {
+    width: 100%;
+    max-width: 1100px;
+    height: 640px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  body.teacher-mode .book-stage {
+    max-width: 100vw;
+    height: 92vh;
+  }
+
+  .book {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    position: relative;
+    box-shadow: 0 35px 70px var(--shadow-depth);
+    border-radius: 8px;
+    background: var(--paper-edge);
+    transform-style: preserve-3d;
+  }
+
+  /* Spines & Book Seam */
+  .book::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 12px;
+    transform: translateX(-50%);
+    background: linear-gradient(to right, rgba(0,0,0,0.25), rgba(0,0,0,0.05), rgba(0,0,0,0.25));
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  .page {
+    flex: 1;
+    height: 100%;
+    background-color: var(--paper-base);
+    background-image: 
+      radial-gradient(#e5dccb 0.75px, transparent 0.75px),
+      linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px);
+    background-size: 20px 20px, 100% 26px;
+    padding: 30px 36px;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.04);
+  }
+  .page-left {
+    border-radius: 8px 0 0 8px;
+    border-right: 1px solid #d4c4aa;
+  }
+  .page-right {
+    border-radius: 0 8px 8px 0;
+    background-color: #faf7f0;
+    perspective: 1200px;
+  }
+
+  /* Typography & Annotations */
+  h2 { font-size: 22px; color: #1a1a1a; margin-bottom: 8px; border-bottom: 2px solid var(--stamp-red); padding-bottom: 4px; }
+  h3 { font-size: 16px; margin: 12px 0 6px 0; color: #333; }
+  p { font-size: 13.5px; line-height: 1.6; margin-bottom: 12px; color: #3a3a3a; }
+  
+  .stamp {
+    display: inline-block;
+    border: 2px solid var(--stamp-red);
+    color: var(--stamp-red);
+    padding: 2px 8px;
+    font-weight: bold;
+    font-size: 11px;
+    text-transform: uppercase;
+    transform: rotate(-3deg);
+    border-radius: 3px;
+    margin-bottom: 10px;
+  }
+  .sticky-note {
+    background: var(--postit-yellow);
+    padding: 12px;
+    border-radius: 2px;
+    box-shadow: 3px 3px 10px rgba(0,0,0,0.12);
+    font-size: 12.5px;
+    line-height: 1.5;
+    transform: rotate(1deg);
+    margin: 15px 0;
+    border-left: 4px solid #e0c83a;
+  }
+
+  /* Pop-Up Cut-Out Cardboard Element */
+  .popup-card {
+    background: var(--cardboard);
+    border: 1px solid #b89862;
+    border-radius: 6px;
+    padding: 16px;
+    margin: 14px 0;
+    transform-style: preserve-3d;
+    transform: translateZ(25px) rotateX(4deg);
+    box-shadow: 0 15px 25px rgba(80, 50, 20, 0.25);
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .popup-card:hover {
+    transform: translateZ(40px) rotateX(1deg);
+  }
+
+  /* Interactive Foldable Flap (Predict then Reveal) */
+  .flap-box {
+    border: 1.5px dashed #a89472;
+    background: #f1ebd9;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 14px 0;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .flap-title {
+    font-weight: bold;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #493a26;
+  }
+  .flap-content {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #b8a684;
+    font-size: 12.5px;
+    color: #2c251d;
+    background: #fff;
+    padding: 10px;
+    border-radius: 4px;
+  }
+  .flap-box.open .flap-content { display: block; }
+  .flap-box.open { background: #fffbe8; border-style: solid; border-color: #d1b854; }
+
+  /* Navigation & Controls */
+  .nav-bar {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .nav-btn {
+    background: #f4ede2;
+    border: 1px solid #b8a684;
+    color: #3b2c1d;
+    font-weight: bold;
+    padding: 10px 22px;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .nav-btn:hover { background: #fff; transform: translateY(-2px); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .chapter-dots { display: flex; gap: 8px; }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+  }
+  .dot.active { background: #e0b467; box-shadow: 0 0 8px #e0b467; }
+
+  /* Interactive Simulator Elements */
+  .sim-btn {
+    background: #34495e; color: #fff;
+    border: none; padding: 7px 12px;
+    border-radius: 4px; cursor: pointer;
+    font-size: 12px; margin: 3px 2px;
+  }
+  .sim-btn:hover { background: #2c3e50; }
+  .sim-badge {
+    padding: 3px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: bold;
+    display: inline-block;
+  }
+  .badge-pass { background: #27ae60; color: #fff; }
+  .badge-fail { background: #c0392b; color: #fff; }
+  .metric-box {
+    background: #fff; border: 1px solid #d4cbb8;
+    padding: 8px; border-radius: 4px; margin: 6px 0;
+    font-family: monospace; font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div><strong>KAP Prof. Dr. Soebroto & Rekan</strong> — Audit Siklus Penjualan PT MTI</div>
+  <div style="display:flex; gap:10px;">
+    <button class="top-btn" onclick="toggleAudio()" id="btnMute">🔊 Suara: Nyala</button>
+    <button class="top-btn" onclick="toggleTeacherMode()">👨‍🏫 Teacher Mode</button>
+  </div>
+</div>
+
+<div class="book-stage">
+  <div class="book">
+    <!-- Halaman Kiri (Teori & Refleksi) -->
+    <div class="page page-left" id="pageLeft"></div>
+    <!-- Halaman Kanan (3D Pop-Up & Lab Simulasi) -->
+    <div class="page page-right" id="pageRight"></div>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="btnPrev" onclick="prevChapter()">◄ Bab Sebelumnya</button>
+  <div class="chapter-dots" id="dotsContainer"></div>
+  <button class="nav-btn" id="btnNext" onclick="nextChapter()">Bab Berikutnya ►</button>
+</div>
+
+<script>
+/* ==================== 1. AUDIO SYNTHESIZER (Web Audio API) ==================== */
+let audioCtx = null;
+let soundEnabled = true;
+
+function playPaperTurnSound() {
+  if (!soundEnabled) return;
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    // Noise buffer untuk mensintesis gesekan kertas fisik
+    const bufferSize = audioCtx.sampleRate * 0.15;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 850;
+    filter.Q.value = 1.2;
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start();
+  } catch(e) { console.log(e); }
+}
+
+function toggleAudio() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('btnMute').innerText = soundEnabled ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
+}
+
+function toggleTeacherMode() {
+  document.body.classList.toggle('teacher-mode');
+}
+
+/* ==================== 2. DATA 5 BAB (Berdasarkan Arens Ch.14 & Kasus PT MTI) ==================== */
+const chapters = [
+  /* BAB 1 */
+  {
+    left: `
+      <div class="stamp">KERTAS KERJA PERENCANAAN</div>
+      <h2>Bab 1: Anomali Laporan Keuangan PT MTI</h2>
+      <p>PT Multilink Teknologi Indonesia melaporkan pertumbuhan penjualan signifikan pada 2023. Namun, audit awal mengindikasikan anomali kritis pada akun Penjualan Bruto <bdi dir="ltr">Rp 28.500.000.000</bdi> dan Piutang Usaha <bdi dir="ltr">Rp 4.700.000.000</bdi>.</p>
+      
+      <h3>Batas Materialitas Audit (SA 320/450):</h3>
+      <div class="metric-box">
+        • Planning Materiality (PM 5% EBT): <bdi dir="ltr">Rp 78.750.000</bdi><br>
+        • Performance Materiality (TE 75% PM): <bdi dir="ltr">Rp 59.062.500</bdi><br>
+        • Trivial Threshold (SUM 5% TE): <bdi dir="ltr">Rp 2.953.125</bdi>
+      </div>
+
+      <div class="sticky-note">
+        <strong>📌 Catatan Kritis Auditor:</strong><br>
+        Margin Laba Kotor melonjak mencurigakan ke angka <bdi dir="ltr">30,9%</bdi> tanpa didukung kenaikan volume logistik nyata.
+      </div>
+    `,
+    right: `
+      <div class="popup-card">
+        <h3 style="margin-top:0;">📊 Lab Analisis: Lonjakan Rasio & Risiko</h3>
+        <p style="font-size:12px;">Uji sensitivitas saldo penjualan terhadap ambang batas salah saji yang dapat ditoleransi (TE):</p>
+        <label style="font-size:12px;">Simulasi Pengakuan Piutang Akhir Tahun:</label>
+        <input type="range" id="slRev" min="26000" max="29000" value="28500" style="width:100%; margin:8px 0;" oninput="updateCh1Sim()">
+        <div class="metric-box" id="ch1Display">
+          Penjualan: <bdi dir="ltr">Rp 28.500.000.000</bdi><br>
+          Potensi Overstatement: <bdi dir="ltr" style="color:var(--stamp-red); font-weight:bold;">Rp 1.665.000.000</bdi> (28x TE!)
+        </div>
+      </div>
+
+      <div class="flap-box" onclick="this.classList.toggle('open')">
+        <div class="flap-title">
+          <span>🔍 Tebak & Singkap: Mengapa Piutang Membengkak?</span>
+          <span>▼ Buka Lipatan</span>
+        </div>
+        <div class="flap-content">
+          <strong>Temuan Lapangan:</strong> Perusahaan mengejar target bonus akhir tahun dengan membukukan pesanan fiktif (INV-096) dan tidak memotong diskon penjualan yang sah, sehingga laba dan aset lancar terkatrol secara semu.
+        </div>
+      </div>
+    `
+  },
+
+  /* BAB 2 */
+  {
+    left: `
+      <div class="stamp">ARENS CHAPTER 14 FRAMEWORK</div>
+      <h2>Bab 2: 7 Tujuan Audit Transaksi (STOT)</h2>
+      <p>Setiap transaksi penjualan harus memenuhi 7 tujuan audit yang saling terpisah. Kelemahan pengendalian PT MTI memicu pelanggaran ganda:</p>
+      
+      <div class="metric-box">
+        <strong>1. Keterjadian (Occurrence):</strong> Faktur tanpa pengiriman nyata.<br>
+        <strong>2. Kelengkapan (Completeness):</strong> Barang terkirim belum difakturkan.<br>
+        <strong>3. Keakuratan (Accuracy):</strong> Diskon 20% tanpa otorisasi.<br>
+        <strong>4. Pemindahbukuan (Posting):</strong> Faktur dibukukan ganda.<br>
+        <strong>5. Klasifikasi (Classification):</strong> Salah pos akun piutang.<br>
+        <strong>6. Pisah Batas (Timing):</strong> Penjualan Jan 2024 dicatat di 2023.<br>
+        <strong>7. Penyajian (Presentation):</strong> Pengungkapan pihak berelasi.
+      </div>
+    `,
+    right: `
+      <div class="popup-card">
+        <h3 style="margin-top:0;">📂 Meja Bukti Audit: Verifikasi Sampel</h3>
+        <p style="font-size:12px;">Pilih nomor faktur audit untuk memverifikasi kecukupan bukti pendukung:</p>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button class="sim-btn" onclick="testDoc('INV-096')">INV-096</button>
+          <button class="sim-btn" onclick="testDoc('INV-097')">INV-097</button>
+          <button class="sim-btn" onclick="testDoc('INV-099')">INV-099</button>
+        </div>
+        <div id="docResult" class="metric-box" style="background:#fff7ea; min-height:85px;">
+          Klik salah satu faktur di atas untuk menjalankan inspeksi dokumen.
+        </div>
+      </div>
+
+      <div class="flap-box" onclick="this.classList.toggle('open')">
+        <div class="flap-title">
+          <span>💡 Dekonstruksi Miskonsepsi: Diskon Tidak Diotorisasi</span>
+          <span>▼ Buka Lipatan</span>
+        </div>
+        <div class="flap-content">
+          <strong>Miskonsepsi:</strong> Auditor pemula sering mengira diskon tanpa otorisasi adalah masalah keterjadian.<br>
+          <strong>Fakta Standar Arens:</strong> Transaksi memang benar terjadi, tetapi nilainya salah saji secara moneter. Ini merupakan pelanggaran <em>Keakuratan (Accuracy)</em>!
+        </div>
+      </div>
+    `
+  },
+
+  /* BAB 3 */
+  {
+    left: `
+      <div class="stamp">DIREKSI PENGUJIAN AUDIT</div>
+      <h2>Bab 3: Tracing vs. Vouching Simulator</h2>
+      <p>Kekeliruan paling fatal auditor junior adalah salah memilih titik tolak audit saat mendeteksi barang terkirim yang belum difakturkan (<em>unbilled shipments</em>).</p>
+
+      <div class="sticky-note">
+        <strong>⚖️ Kaidah Emas Arens (Gambar 14-4):</strong><br>
+        • <strong>VOUCHING (Mundur):</strong> Jurnal ➔ Surat Jalan (Menguji <em>Occurrence</em> / Overstatement).<br>
+        • <strong>TRACING (Maju):</strong> Surat Jalan ➔ Jurnal (Menguji <em>Completeness</em> / Understatement).
+      </div>
+    `,
+    right: `
+      <div class="popup-card">
+        <h3 style="margin-top:0;">🔄 Simulator Arah Pengujian Interaktif</h3>
+        <p style="font-size:12px;">Target Temuan: Pengiriman barang <bdi dir="ltr">Rp 500.000.000</bdi> (BL-23/9885) yang 'lupa' difakturkan bagian akuntansi.</p>
+        
+        <div style="text-align:center; margin:10px 0;">
+          <button class="sim-btn" style="background:#27ae60;" onclick="runDirectionTest('tracing')">Jalankan TRACING (Maju)</button>
+          <button class="sim-btn" style="background:#c0392b;" onclick="runDirectionTest('vouching')">Jalankan VOUCHING (Mundur)</button>
+        </div>
+
+        <div id="directionDisplay" class="metric-box" style="min-height:90px;">
+          Pilih metode arah pengujian untuk melihat reaksi logisnya.
+        </div>
+      </div>
+
+      <div class="flap-box" onclick="this.classList.toggle('open')">
+        <div class="flap-title">
+          <span>⚠️ Mengapa Vouching Gagal Mendeteksi Unbilled?</span>
+          <span>▼ Buka Lipatan</span>
+        </div>
+        <div class="flap-content">
+          Jika transaksi tidak pernah dicatat di jurnal penjualan, Anda tidak akan pernah menemukan sampelnya saat memulai pengujian dari jurnal! Itulah mengapa pengujian kelengkapan wajib berangkat dari dokumen pengiriman asli di gudang.
+        </div>
+      </div>
+    `
+  },
+
+  /* BAB 4 */
+  {
+    left: `
+      <div class="stamp">FORENSIK FRAUD</div>
+      <h2>Bab 4: Investigasi Skema Lapping Kas</h2>
+      <p>Kelemahan pemisahan fungsi di PT MTI memungkinkan kasir merangkap pencatatan buku pembantu piutang. Kas masuk digelapkan, lalu ditutupi menggunakan penerimaan kas berikutnya.</p>
+
+      <h3>Anomali Bukti Kas CR-23/12-045:</h3>
+      <p>Uang setoran dari Klinik Utama <bdi dir="ltr">Rp 150.000.000</bdi> dialokasikan untuk mengkredit piutang CV Data Utama demi menutup tunggakan fiktif sebelumnya.</p>
+      
+      <div class="sticky-note">
+        <strong>Kunci Audit:</strong> <em>Simple random sampling</em> jurnal kas tidak akan menemukan kecurangan ini. Auditor wajib mencocokkan slip setoran harian bank secara rinci ke buku pembantu.
+      </div>
+    `,
+    right: `
+      <div class="popup-card">
+        <h3 style="margin-top:0;">🕵️ Bukti Rekonsiliasi Kas & Bank</h3>
+        <p style="font-size:12px;">Bandingkan slip setoran bank fisik dengan posting jurnal:</p>
+        <div class="metric-box">
+          <strong>Slip Setoran Bank (Fisik):</strong><br>
+          Cek PT Klinik Utama: <bdi dir="ltr">Rp 150.000.000</bdi> (Tgl 28 Des)<br>
+          <hr style="margin:5px 0;">
+          <strong>Buku Pembantu Piutang:</strong><br>
+          Kredit Akun: CV Data Utama (<bdi dir="ltr">Rp 150.000.000</bdi>)<br>
+          Status Kas: <span class="sim-badge badge-fail">LAPPING DETECTED</span>
+        </div>
+        <button class="sim-btn" onclick="revealLappingProof()" style="width:100%;">Tampilkan Skema Aliran Dana</button>
+        <div id="lappingDetail" style="display:none; font-size:11px; margin-top:8px; color:#601a1a;">
+          🚨 Konfirmasi: Uang tunai dari PT Klinik Utama dicuri kasir pada 20 Des, lalu ditutup setoran tanggal 28 Des dengan memanipulasi memo kredit subledger.
+        </div>
+      </div>
+
+      <div class="flap-box" onclick="this.classList.toggle('open')">
+        <div class="flap-title">
+          <span>🛡️ Pengendalian Preventif Terbaik</span>
+          <span>▼ Buka Lipatan</span>
+        </div>
+        <div class="flap-content">
+          Pemisahan mutlak antara kasir penerima uang dengan petugas pemegang kartu piutang (<em>subledger</em>), serta kewajiban rekonsiliasi independen harian langsung ke rekening koran bank.
+        </div>
+      </div>
+    `
+  },
+
+  /* BAB 5 */
+  {
+    left: `
+      <div class="stamp">SIDANG OPINI AUDIT</div>
+      <h2>Bab 5: Arena Keputusan Auditor</h2>
+      <p>Total temuan salah saji yang diidentifikasi auditor mencapai <bdi dir="ltr">Rp 1.665.000.000</bdi>. Angka ini jauh melampaui ambang batas <em>Performance Materiality</em> (<bdi dir="ltr">Rp 59.062.500</bdi>).</p>
+      
+      <h3>Pilihan Sikap Auditor (SA 700):</h3>
+      <p>1. Jika Manajemen <strong>MENERIMA</strong> seluruh 4 Jurnal Penyesuaian (AJE) ➔ <strong>WTP (Unmodified Opinion)</strong>.</p>
+      <p>2. Jika Manajemen <strong>MENOLAK</strong> penyesuaian material ➔ <strong>Tidak Wajar (Adverse Opinion)</strong>.</p>
+    `,
+    right: `
+      <div class="popup-card">
+        <h3 style="margin-top:0;">⚖️ Tantangan Final: Eksekusi Rekomendasi</h3>
+        <p style="font-size:12px;">Pilih tindakan manajemen PT MTI terhadap AJE-01 s.d. AJE-04:</p>
+        <div style="display:flex; gap:8px; margin:10px 0;">
+          <button class="sim-btn" style="background:#27ae60; flex:1;" onclick="submitAuditDecision('accept')">Setujui Penyesuaian (AJE)</button>
+          <button class="sim-btn" style="background:#c0392b; flex:1;" onclick="submitAuditDecision('reject')">Tolak Koreksi</button>
+        </div>
+        <div id="auditVerdict" class="metric-box" style="min-height:90px; background:#fff;">
+          Pilih salah satu keputusan untuk menerbitkan draft opini KAP.
+        </div>
+      </div>
+
+      <div class="sticky-note" style="margin-top:10px;">
+        <strong>⭐ Skor Integritas Audit:</strong>
+        <span id="scoreText">Selesaikan seluruh penelusuran bukti untuk mendapatkan 3 Bintang Auditor Profesional.</span>
+      </div>
+    `
+  }
+];
+
+/* ==================== 3. ENGINE NAVIGASI & RENDER ==================== */
+let currentChapter = 0;
+
+function renderChapter(index) {
+  playPaperTurnSound();
+  const ch = chapters[index];
+  document.getElementById('pageLeft').innerHTML = ch.left;
+  document.getElementById('pageRight').innerHTML = ch.right;
+
+  // Update Dots
+  const dotsContainer = document.getElementById('dotsContainer');
+  dotsContainer.innerHTML = '';
+  chapters.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = `dot ${i === index ? 'active' : ''}`;
+    dot.onclick = () => { currentChapter = i; renderChapter(i); };
+    dotsContainer.appendChild(dot);
+  });
+
+  document.getElementById('btnPrev').disabled = (index === 0);
+  document.getElementById('btnNext').disabled = (index === chapters.length - 1);
+}
+
+function nextChapter() {
+  if (currentChapter < chapters.length - 1) {
+    currentChapter++;
+    renderChapter(currentChapter);
+  }
+}
+
+function prevChapter() {
+  if (currentChapter > 0) {
+    currentChapter--;
+    renderChapter(currentChapter);
+  }
+}
+
+/* ==================== 4. LOGIKA INTERAKTIF SIMULATOR ==================== */
+function updateCh1Sim() {
+  const val = document.getElementById('slRev').value;
+  const numVal = parseInt(val);
+  const overstatement = Math.max(0, (numVal - 26835) * 1000000);
+  document.getElementById('ch1Display').innerHTML = `
+    Penjualan: <bdi dir="ltr">Rp ${(numVal * 1000000).toLocaleString('id-ID')}</bdi><br>
+    Potensi Salah Saji: <bdi dir="ltr" style="color:var(--stamp-red); font-weight:bold;">Rp ${overstatement.toLocaleString('id-ID')}</bdi>
+    ${overstatement > 59062500 ? '<span class="sim-badge badge-fail">Material (> TE)</span>' : '<span class="sim-badge badge-pass">Immaterial</span>'}
+  `;
+}
+
+function testDoc(docNo) {
+  const box = document.getElementById('docResult');
+  if (docNo === 'INV-096') {
+    box.innerHTML = `
+      <strong>Hasil Uji INV-096 (CV Data Utama - Rp 666 Juta):</strong><br>
+      • Dokumen Pengiriman (Bill of Lading): <span class="sim-badge badge-fail">TIDAK DITEMUKAN</span><br>
+      • Pelanggaran: <strong>Keterjadian (Occurrence)</strong> — Penjualan fiktif akhir tahun.
+    `;
+  } else if (docNo === 'INV-097') {
+    box.innerHTML = `
+      <strong>Hasil Uji INV-097 (PT Jejaring Global):</strong><br>
+      • Diskon 20% (<bdi dir="ltr">Rp 120 Juta</bdi>): <span class="sim-badge badge-fail">TANPA OTORISASI</span> tertulis dari manajer.<br>
+      • Pelanggaran: <strong>Keakuratan (Accuracy)</strong> — Nilai kas bersih salah saji.
+    `;
+  } else if (docNo === 'INV-099') {
+    box.innerHTML = `
+      <strong>Hasil Uji INV-099 (PT Solusi Informatika):</strong><br>
+      • Status Ledger: <span class="sim-badge badge-fail">DUPLIKAT POSTING</span> dari tagihan INV-088.<br>
+      • Pelanggaran: <strong>Posting & Summarization</strong>.
+    `;
+  }
+}
+
+function runDirectionTest(mode) {
+  const disp = document.getElementById('directionDisplay');
+  if (mode === 'tracing') {
+    disp.innerHTML = `
+      <strong style="color:#27ae60;">Arah Maju: Surat Jalan Gudang ➔ Jurnal Penjualan</strong><br>
+      Auditor memeriksa BL-23/9885 (<bdi dir="ltr">Rp 500 Juta</bdi>) di pintu keluar pengiriman, lalu mencari nomornya di jurnal.<br>
+      <strong>HASIL:</strong> <span class="sim-badge badge-pass">SUKSES!</span> Ditemukan barang keluar yang lupa dicatat (Menguji <em>Completeness</em>).
+    `;
+  } else {
+    disp.innerHTML = `
+      <strong style="color:#c0392b;">Arah Mundur: Jurnal Penjualan ➔ Surat Jalan Gudang</strong><br>
+      Auditor mengambil sampel dari angka-angka yang sudah tercantum di buku besar.<br>
+      <strong>HASIL:</strong> <span class="sim-badge badge-fail">GAGAL!</span> Dokumen yang tidak pernah dicatat di jurnal mustahil terjaring sebagai sampel (Tidak bisa menguji <em>Completeness</em>).
+    `;
+  }
+}
+
+function revealLappingProof() {
+  document.getElementById('lappingDetail').style.display = 'block';
+}
+
+function submitAuditDecision(choice) {
+  const res = document.getElementById('auditVerdict');
+  const score = document.getElementById('scoreText');
+  if (choice === 'accept') {
+    res.innerHTML = `
+      <strong style="color:#27ae60;">OPINI WAJAR TANPA PENGECUALIAN (UNMODIFIED)</strong><br>
+      Manajemen mengoreksi piutang sebesar <bdi dir="ltr">Rp 1.665.000.000</bdi>. Laporan keuangan kini menyajikan posisi sebenarnya secara wajar.
+    `;
+    score.innerHTML = '⭐⭐⭐ <strong>3/3 Bintang: Auditor Utama Teladan! (Skor 100/100)</strong>';
+  } else {
+    res.innerHTML = `
+      <strong style="color:#c0392b;">OPINI TIDAK WAJAR (ADVERSE OPINION)</strong><br>
+      Karena salah saji material dan pervasif ditolak oleh manajemen, KAP menerbitkan opini Tidak Wajar sesuai ketentuan SA 705.
+    `;
+    score.innerHTML = '⭐⭐ <strong>2/3 Bintang: Ketegasan Skeptisisme Profesional Teruji!</strong>';
+  }
+}
+
+// Inisialisasi buku saat pertama dimuat
+window.addEventListener('DOMContentLoaded', () => {
+  renderChapter(0);
+});
+</script>
+</body>
+</html>
